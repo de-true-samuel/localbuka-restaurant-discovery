@@ -235,7 +235,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Frontend auth modal.
 - **How to verify:** `cd backend && npm test -- auth`
 
-#### `T-15`: Backend Authenticated Review Submission (`POST /restaurants/:id/reviews`) *(TDD)*
+#### `T-15`: Backend Authenticated Review Submission (`POST /restaurants/:id/reviews`) *(TDD — Done)*
 - **Implements:** `FR-9`, `NFR-3`
 - **Depends on:** `T-13`, `T-14b`
 - **Goal:** Write failing `backend/tests/reviews.test.ts` first (including unauthenticated, expired JWT, spoofed `userId`, invalid rating/comment, unknown restaurant, atomic aggregate update, and public author privacy on `GET /reviews`), then implement `reviews.schema.ts`, `reviews.repo.ts`, `reviews.service.ts`, and `reviews.controller.ts`.
@@ -355,7 +355,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `FR-6` | Sorting + keyset cursor pagination | `T-06`, `T-09` | `backend/src/utils/cursor.ts`, `services/restaurants.service.ts` | `restaurants.test.ts` | Done |
 | `FR-7` | Restaurant detail + paginated reviews | `T-13` | `backend/src/repositories/reviews.repo.ts`, `controllers/reviews.controller.ts` | `restaurants.test.ts` | Done |
 | `FR-8` | Auth (`signup`, `login`, `me`) | `T-14a`, `T-14b` | `backend/src/services/auth.service.ts`, `middleware/auth.ts` | `auth.test.ts` | Done |
-| `FR-9` | `POST /reviews` (JWT `sub`, atomic tx) | `T-15` | `backend/src/services/reviews.service.ts`, `repositories/reviews.repo.ts` | `reviews.test.ts` | Pending |
+| `FR-9` | `POST /reviews` (JWT `sub`, atomic tx) | `T-15` | `backend/src/services/reviews.service.ts`, `repositories/reviews.repo.ts` | `reviews.test.ts` | Done |
 | `FR-10` | Uniform error envelope & input limits | `T-03`, `T-08` | `backend/src/middleware/errorHandler.ts`, `utils/errors.ts` | `health.test.ts`, `restaurants.test.ts` | Done |
 | `FR-11` | Discovery search/debounce/filters/chips/sort | `T-10`, `T-11`, `T-12` | `frontend/src/hooks/useDebounce.ts`, `components/{SearchHeader,FilterModal,ActiveFilterChips}.tsx` | `useDebounce.test.ts` | Done |
 | `FR-12` | Virtualized list + loading/empty/error/retry | `T-07`, `T-10`, `T-12` | `frontend/src/components/{RestaurantList,RestaurantCard,StateViews}.tsx` | `images.test.ts`, `DiscoveryScreen.test.tsx` | Done |
@@ -364,7 +364,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `FR-15` | AuthModal & session restore lifecycle | `T-16` | `frontend/src/context/AuthContext.tsx`, `screens/AuthModalScreen.tsx` | Manual smoke test | Pending |
 | `NFR-1` | `bcryptjs` password hashing | `T-05b`, `T-14a`, `T-14b` | `backend/src/services/auth.service.ts`, `db/seed.ts` | `seed.test.ts`, `auth.test.ts` | Done |
 | `NFR-2` | `HS256` pinned JWT, fail-fast secret >= 32 | `T-01`, `T-14a`, `T-14b`, `T-16` | `backend/src/config/env.ts`, `services/auth.service.ts` | `auth.test.ts` | Done |
-| `NFR-3` | Parameterized SQL + JWT `sub` isolation | `T-06`, `T-09`, `T-13`, `T-15` | `backend/src/repositories/*.ts` | `restaurants.test.ts`, `reviews.test.ts` | In Progress (`T-06` done) |
+| `NFR-3` | Parameterized SQL + JWT `sub` isolation | `T-06`, `T-09`, `T-13`, `T-15` | `backend/src/repositories/*.ts` | `restaurants.test.ts`, `reviews.test.ts` | Done |
 | `NFR-4` | No committed secrets/DBs, safe logging | `T-01`, `T-03`, `T-05b`, `T-22` | `.gitignore`, `backend/src/utils/logger.ts` | `git ls-files` check | In Progress (`T-01` done) |
 | `NFR-5` | Strict TypeScript across both packages | `T-01`, `T-04`, `T-19`, `T-20` | `tsconfig.json` (both) | `tsc --noEmit` | Done (both packages green) |
 | `NFR-6` | 10s client timeout + request cancellation | `T-04`, `T-10` | `frontend/src/services/apiClient.ts`, `hooks/useRestaurantsDiscovery.ts` | `apiClient.test.ts`, `DiscoveryScreen.test.tsx` | Done |

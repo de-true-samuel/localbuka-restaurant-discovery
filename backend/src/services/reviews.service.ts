@@ -1,6 +1,6 @@
 import type { RestaurantsRepository } from '../repositories/restaurants.repo';
 import type { ReviewsRepository } from '../repositories/reviews.repo';
-import type { PaginatedResponse, ReviewDto } from '../types/api';
+import type { CreateReviewResponse, PaginatedResponse, ReviewDto } from '../types/api';
 import { decodeReviewCursor, encodeReviewCursor } from '../utils/cursor';
 import { AppError } from '../utils/errors';
 import type { ReviewsListQuery } from '../validators/restaurants.schema';
@@ -39,5 +39,18 @@ export class ReviewsService {
         limit: query.limit,
       },
     };
+  }
+
+  createForRestaurant(params: {
+    restaurantId: number;
+    userId: number;
+    rating: number;
+    comment: string;
+  }): CreateReviewResponse {
+    if (!this.restaurantsRepo.existsById(params.restaurantId)) {
+      throw AppError.restaurantNotFound();
+    }
+
+    return this.reviewsRepo.createWithAggregateUpdate(params);
   }
 }

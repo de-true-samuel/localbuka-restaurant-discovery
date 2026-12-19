@@ -57,7 +57,7 @@ export function createApp({ db, corsOrigins, authConfig }: CreateAppOptions): Ex
   app.use('/api/v1/health', createHealthRouter(db));
   app.use('/api/v1/filters', createFiltersRouter(db));
   app.use('/api/v1/auth', createAuthRouter(authService));
-  app.use('/api/v1/restaurants', createRestaurantsRouter(db));
+  app.use('/api/v1/restaurants', createRestaurantsRouter(db, authService));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

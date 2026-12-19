@@ -73,3 +73,14 @@ export interface AuthResponse {
   token: string;
   user: UserDto;
 }
+
+export interface RestaurantRatingSummary {
+  id: number;
+  rating: number;
+  reviewCount: number;
+}
+
+export interface CreateReviewResponse {
+  review: ReviewDto;
+  restaurantSummary: RestaurantRatingSummary;
+}
