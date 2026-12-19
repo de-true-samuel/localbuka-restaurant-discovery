@@ -17,7 +17,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | **M4** | Auth, Detail & Reviews (detail/reviews API, signup/login/me, AuthModal, ReviewForm + sync + TDD tests) | `T-13`–`T-18` | 4:00–5:45 |
 | **M5** | Regression Sweep & Physical Phone (Expo Go) Verification | `T-19`–`T-20` | 5:45–6:45 |
 | **M6** | Final Documentation, Screenshots/Video & Cold-Clone Verification | `T-21`–`T-22` | 6:45–8:00 |
-| **M7** | Post-MVP Bonus Features (Rate Limiting, A11y, Offline Cache, Distance Sort, Render Deploy) | `B-00`–`B-05` | Post-MVP |
+| **M7** | Post-MVP Bonus Features (Rate Limiting, A11y, Offline Cache, Distance Sort, Railway Deploy) | `B-00`–`B-05` | Post-MVP |
 
 ---
 
@@ -369,12 +369,12 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Files likely touched:** `backend/src/db/seedData.ts`, `backend/src/utils/{geo,cursor}.ts`, `backend/src/validators/restaurants.schema.ts`, `backend/src/repositories/restaurants.repo.ts`, `backend/src/services/restaurants.service.ts`, `backend/src/types/api.ts`, `backend/tests/{geo,restaurants,seedData}.test.ts`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/hooks/useUserLocation.ts`, `frontend/src/types/api.ts`, `frontend/src/utils/{format,queryParams}.ts`, `frontend/src/components/{FilterControlsBar,RestaurantCard}.tsx`, `frontend/src/screens/{DiscoveryScreen,RestaurantDetailScreen}.tsx`, `frontend/__tests__/*`
 - **Acceptance:** TDD tests for Haversine math, validation, cursor tie-breaking, null coords, and denied-location fallback all green.
 
-#### `B-05`: Free-Tier Cloud Deployment (`backend/render.yaml`) & Live Sample JSON Docs
+#### `B-05`: Railway Cloud Deployment (`backend/railway.json`) & Live Sample JSON Docs *(Done)*
 - **Implements:** `FR-B5`, `README.md` live JSON examples
 - **Depends on:** `B-01`, `B-04`
-- **Goal:** Create `backend/render.yaml` for Render Free Web Service (`npm ci && npm run build`; boot `npm run migrate && npm run seed && npm start`; `TRUST_PROXY=1`; `/api/v1/health` check), document ephemeral SQLite caveat + setup walkthrough for secrets in Render dashboard, and add live-verified sample JSON responses alongside `curl` examples in `README.md` (including `429 RATE_LIMITED` and `distanceKm`).
-- **Files likely touched:** `backend/render.yaml`, `README.md`, `docs/OPERATIONS.md`
-- **Acceptance:** Zero committed secrets; owner guided through Render dashboard setup; live sample JSON verified against running API.
+- **Goal:** Create `backend/railway.json` for Railway (`npm ci && npm run build`; compiled boot `node dist/db/migrate.js && node dist/db/seed.js && node dist/server.js`; `/api/v1/health` check; `PORT=8080` note; `TRUST_PROXY=1`), record the live Railway URL (`https://localbuka-restaurant-discovery-production.up.railway.app`) and ephemeral SQLite caveat, replace stale Render references with Railway across docs, and add live-verified sample JSON responses alongside `curl` examples in `README.md`.
+- **Files touched:** `backend/railway.json`, `README.md`, `docs/{SPEC,ARCHITECTURE,PLAN,TESTING,OPERATIONS,PROGRESS}.md`, `docs/decisions/{README.md,ADR-009,ADR-013}`
+- **Acceptance:** Zero committed secrets; live Railway endpoints verified; live sample JSON responses documented.
 
 ---
 
@@ -425,4 +425,4 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `FR-B2` | Zero-dependency accessibility & contrast audit | `B-02` | `frontend/src/theme/tokens.ts`, `components/*.tsx`, `screens/*.tsx` | `DiscoveryScreen.test.tsx`, `ReviewForm.test.tsx` | Done |
 | `FR-B3` | Offline page-1 default Discovery cache | `B-03` | `frontend/src/services/discoveryCache.ts`, `hooks/useRestaurantsDiscovery.ts` | `discoveryCache.test.ts`, `DiscoveryScreen.test.tsx` | Done |
 | `FR-B4` | Haversine distance sort + `expo-location` | `B-04` | `backend/src/utils/geo.ts`, `db/seedData.ts`, `frontend/src/hooks/useUserLocation.ts` | `geo.test.ts`, `restaurants.test.ts`, `useUserLocation.test.ts` | Done |
-| `FR-B5` | Render free-tier deployment + live JSON docs | `B-05` | `backend/render.yaml`, `README.md` | Render `/api/v1/health` + `curl` check | Planned |
+| `FR-B5` | Railway cloud deployment + live JSON docs | `B-05` | `backend/railway.json`, `README.md` | Live Railway `/api/v1/health` + `curl` checks | Done |

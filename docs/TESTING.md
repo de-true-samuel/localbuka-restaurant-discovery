@@ -91,7 +91,7 @@
 2. Toggle dynamic font scale on device & inspect key screens (Discovery, FilterModal, Detail, AuthModal) for clipping/contrast.
 3. Load default Discovery online → stop backend → relaunch → verify cached cards + `"Showing cached results (offline)"` banner + timestamp + Retry recovery.
 4. Tap **Nearest** → verify permission prompt, `km` labels on cards/detail, and graceful fallback when location permission is denied.
-5. After `B-05` Render deploy → verify live HTTPS `/api/v1/health`, `/api/v1/filters`, and cold-start behavior disclosure.
+5. After `B-05` Railway deploy → verify live HTTPS `/api/v1/health`, `/api/v1/filters`, `/api/v1/restaurants`, `sort=distance`, error envelopes, and `RateLimit-*` headers.
 
 ---
 

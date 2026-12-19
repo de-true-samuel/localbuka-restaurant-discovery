@@ -32,7 +32,7 @@ With all MVP requirements (`FR-1`..`FR-15`, `NFR-1`..`NFR-10`) verified green an
 - `FR-B2` Zero-dependency accessibility & WCAG contrast pass (`B-02`)
 - `FR-B3` Offline page-1 default Discovery cache via AsyncStorage (`B-03`)
 - `FR-B4` Distance sort via Haversine math & `expo-location` (`B-04`)
-- `FR-B5` Free-tier cloud backend deployment via Render (`B-05`)
+- `FR-B5` Cloud backend deployment via Railway (`B-05`)
 
 ---
 
@@ -359,7 +359,7 @@ The backend protects public and sensitive endpoints against rapid flooding using
   - **Scenario: Reverse-proxy IP configuration**
     - Given `TRUST_PROXY` env var is unset or `false`
     - Then Express does not trust spoofed `X-Forwarded-For` headers
-    - Given `TRUST_PROXY=1` (e.g., Render deployment)
+    - Given `TRUST_PROXY=1` (e.g., Railway deployment)
     - Then Express trusts the first reverse-proxy hop when resolving client IP
   - **Scenario: Isolated tests**
     - Given `createApp` accepts configurable/disableable rate-limit options
@@ -443,19 +443,19 @@ Users can sort Discovery results by `"Nearest"` using foreground device location
 
 ---
 
-### FR-B5: Free-Tier Cloud Backend Deployment (`B-05`)
-The backend ships reproducible `$0` Render deployment configuration with clear ephemeral-SQLite documentation (`ADR-013`).
+### FR-B5: Cloud Backend Deployment on Railway (`B-05`)
+The backend ships reproducible Railway deployment configuration and a verified live HTTPS URL with clear ephemeral-SQLite documentation (`ADR-013`).
 
 - **Acceptance Criteria:**
-  - **Scenario: Reproducible Render Blueprint**
-    - Given `backend/render.yaml` is committed
-    - Then it configures a free Node web service with build command `npm ci && npm run build`, start command `npm run migrate && npm run seed && npm start`, health check path `/api/v1/health`, `NODE_ENV=production`, `TRUST_PROXY=1`, and placeholder references only (zero committed secrets)
-  - **Scenario: Ephemeral filesystem disclosure**
-    - Given `README.md` documents Render deployment setup
-    - Then it clearly explains that free-tier ephemeral filesystems reset SQLite on restart/redeploy (so `migrate` + idempotent `seed` run on boot; managed Postgres is the production upgrade path)
+  - **Scenario: Reproducible Railway config**
+    - Given `backend/railway.json` is committed
+    - Then it configures build command `npm ci && npm run build`, compiled start command `node dist/db/migrate.js && node dist/db/seed.js && node dist/server.js`, health check path `/api/v1/health`, and zero committed secrets
+  - **Scenario: Ephemeral filesystem & port disclosure**
+    - Given `README.md` documents the live Railway deployment (`https://localbuka-restaurant-discovery-production.up.railway.app`)
+    - Then it clearly explains that Railway injects `PORT=8080` (Public Networking targets port `8080`) and ephemeral filesystems reset SQLite on restart/redeploy (so compiled `migrate` + idempotent `seed` run on boot; managed Postgres is the production upgrade path)
   - **Scenario: Secret hygiene**
     - Given `JWT_SECRET`, `DEMO_USER_PASSWORD`, and `CORS_ORIGIN` are needed in production
-    - Then they are configured strictly in the Render dashboard (never committed to Git or `.env`)
+    - Then they are configured strictly in the Railway dashboard (never committed to Git or `.env`)
 
 ---
 

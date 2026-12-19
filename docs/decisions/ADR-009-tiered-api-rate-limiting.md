@@ -16,7 +16,7 @@ Use `express-rate-limit` (in-memory store) mounted selectively with configurable
 - `/api/v1/auth/signup` and `/api/v1/auth/login` (strict): default `10` requests per `15 min` per IP.
 - `POST /api/v1/restaurants/:id/reviews` (moderate): default `20` requests per `15 min` per IP.
 - `GET /api/v1/restaurants*` and `GET /api/v1/filters` (generous): default `120` requests per `1 min` per IP.
-- Add `TRUST_PROXY` env var (default `false`; set `1` behind Render/reverse proxy so client IP extraction uses the first forwarded hop instead of the proxy address).
+- Add `TRUST_PROXY` env var (default `false`; set `1` behind Railway/reverse proxy so client IP extraction uses the first forwarded hop instead of the proxy address).
 - Return the uniform error envelope on `429`: `{ error: { code: "RATE_LIMITED", message: "Too many requests. Please try again later.", requestId } }` with `Retry-After` and standard `RateLimit-*` headers.
 - Existing test suites remain unaffected because `createApp` accepts rate-limit disable/override options.
 

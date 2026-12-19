@@ -86,8 +86,10 @@
   - Backend: populated realistic deterministic Nigerian coordinates for **all 55** restaurants in `seedData.ts` (keeping DB columns nullable + idempotent coordinate backfill in `seed.ts`), added pure TS Haversine helper (`backend/src/utils/geo.ts`), extended `GET /api/v1/restaurants` with `sort=distance` (`lat`/`lng` required together & strictly bounded), optional `distanceKm` on DTOs when coords provided, 4-decimal canonical hash, and null-last `id ASC` tie-broken cursor pagination. Verified `typecheck`, `build`, **9/9 suites (77/77 passing)**, and local SQLite backfilled (`55/55` coords).
   - Frontend: installed `expo-location` via `npx expo install` (Expo SDK 58 / Expo Go compatible), added `useUserLocation.ts`, `formatDistanceKm`, `"Nearest"` sort option with busy/locating state, `distanceKm` display on `RestaurantCard` & `RestaurantDetailScreen`, and graceful dismissible permission-denied fallback banner in `DiscoveryScreen.tsx`. Added TDD `useUserLocation.test.ts` + 2 `FR-B4` tests in `DiscoveryScreen.test.tsx`. Verified `typecheck` and **7/7 suites (30/30 passing)** (**16 suites, 107/107 total**).
 
+- `B-05`: Railway deployment documentation & live sample JSON complete. Added `backend/railway.json` (compiled start command `node dist/db/migrate.js && node dist/db/seed.js && node dist/server.js`, verified cold boot on temp SQLite with `NODE_ENV=production` & `TRUST_PROXY=1`). Recorded live Railway backend URL (`https://localbuka-restaurant-discovery-production.up.railway.app`), `PORT=8080` Public Networking note, and ephemeral SQLite caveat in `README.md` and `docs/`. Added live-verified sample JSON responses alongside `curl` examples in `README.md` (live Railway `200`/`400`/`401`/`404` + `RateLimit-*` headers + `sort=distance` `distanceKm`; local compiled `dist/server.js` `201 /auth/signup`, `201 /reviews`, and `429 RATE_LIMITED`). Replaced all stale Render references with Railway (`ADR-013`). **Milestone 7 (`B-00`–`B-05`) complete — all MVP and bonus tasks done.**
+
 ## In Progress
-- Bonus Phase in progress (final task: `B-05` — Render Free Web Service Blueprint + live sample JSON responses in `README.md`).
+- None — all MVP (`T-01`–`T-22`) and post-MVP bonus (`B-00`–`B-05`) tasks are complete and verified.
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -108,7 +110,7 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Run pre-code check and implement **`B-05` (`backend/render.yaml` Render Free Web Service Blueprint + live-verified sample JSON responses in `README.md`)**.
+1. Owner external checks before sending final submission: confirm GitHub repo visibility (public or shared with reviewers), confirm `https://youtu.be/xxXPlsKiDnA` plays cleanly without login friction, and send reply within the 2-day window.
 3. Owner external checks before sending final submission: confirm GitHub repo visibility, confirm `https://youtu.be/xxXPlsKiDnA` plays cleanly without login friction, and send reply within the 2-day window.
 
 ## Gotchas

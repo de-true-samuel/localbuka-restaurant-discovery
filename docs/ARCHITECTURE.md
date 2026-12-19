@@ -103,7 +103,7 @@ localbuka-restaurant-discovery/
     │   │   ├── validators/                # restaurants, reviews, auth Zod schemas
     │   │   ├── utils/                     # cursor.ts, geo.ts (B-04), errors.ts, logger.ts
     │   │   └── types/                     # api.ts, express.d.ts
-    │   ├── render.yaml                    # Render Free Web Service Blueprint (B-05)
+    │   ├── railway.json                   # Railway build/start/healthcheck config (B-05)
 │   └── tests/
 │       ├── helpers/testDb.ts          # Isolated temp/in-memory DB helper
 │       ├── restaurants.test.ts
@@ -177,7 +177,7 @@ Startup validation (`backend/src/config/env.ts` via Zod — fails fast with clea
 - `CORS_ORIGIN`: comma-separated allowlist parsed into `string[]`. Never use `*` with credentials in production.
 - `DEMO_USER_EMAIL`: defaults to `demo@localbuka.test` (local-dev seed fixture only).
 - `DEMO_USER_PASSWORD`: required only when running `npm run seed` (minimum 8 chars; never hardcoded in source or committed `.env`).
-- `TRUST_PROXY`: default `false`; accepts `"false"`/`"0"`, `"true"`, or positive integer hop count (e.g., `"1"` behind Render/reverse proxy) for accurate client IP rate limiting (`B-01`).
+- `TRUST_PROXY`: default `false`; accepts `"false"`/`"0"`, `"true"`, or positive integer hop count (e.g., `"1"` behind Railway/reverse proxy) for accurate client IP rate limiting (`B-01`).
 
 **`frontend/.env.example`**
 ```dotenv
@@ -745,13 +745,14 @@ sequenceDiagram
 ## 9. Deployment Boundary
 
 - **MVP (`T-01`–`T-22`):** Runs strictly locally at `$0` cost (no Docker, no paid cloud services).
-- **Post-MVP Bonus (`B-05`, `ADR-013`):** Adds `backend/render.yaml` targeting a **Render Free Web Service** (Node 22/24, `$0` cost) with:
+- **Post-MVP Bonus (`B-05`, `ADR-013`):** Deployed live on **Railway** at `https://localbuka-restaurant-discovery-production.up.railway.app` using `backend/railway.json`:
   - Build: `npm ci && npm run build`
-  - Boot: `npm run migrate && npm run seed && npm start`
+  - Boot: `node dist/db/migrate.js && node dist/db/seed.js && node dist/server.js` (compiled JS)
   - Health check: `/api/v1/health`
+  - Port note: Railway injects `PORT=8080` (Public Networking targets port `8080`)
   - Proxy setting: `TRUST_PROXY=1` (so rate limiting uses client IP)
-  - Secrets injected strictly in the Render dashboard (`JWT_SECRET`, `DEMO_USER_PASSWORD`, `CORS_ORIGIN`, `NODE_ENV=production`)
-  - **Caveat:** Free-tier ephemeral filesystems wipe local SQLite files on restart/redeploy, so `migrate` + idempotent `seed` run automatically on boot. Durable production storage requires managed PostgreSQL.
+  - Secrets injected strictly in the Railway dashboard (`JWT_SECRET`, `DEMO_USER_PASSWORD`, `CORS_ORIGIN`, `NODE_ENV=production`)
+  - **Caveat:** Ephemeral container filesystems wipe local SQLite files on restart/redeploy, so compiled `migrate` + idempotent `seed` run automatically on boot. Durable production storage requires managed PostgreSQL.
 
 ### 9.1 Bonus Module Contracts (`B-03`, `B-04`)
 - **`frontend/src/services/discoveryCache.ts` (`B-03`):** Wraps `@react-native-async-storage/async-storage` under versioned key `localbuka:discovery_cache:v1` storing `{ items: RestaurantSummary[], savedAt: string }`. Writes only on successful default unfiltered page-1 fetches; reads only when initial load fails with `isNetworkError === true`; corrupt entries are safely discarded.

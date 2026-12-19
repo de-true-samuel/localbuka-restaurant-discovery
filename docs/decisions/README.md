@@ -16,7 +16,7 @@ Short records documenting why key technical choices were made, what alternatives
 | [ADR-010](ADR-010-accessibility-audit-standards.md) | Zero-dependency accessibility audit and WCAG contrast standards | Accepted |
 | [ADR-011](ADR-011-asyncstorage-offline-page-one-cache.md) | AsyncStorage page-1 default offline cache for Expo Go compatibility | Accepted |
 | [ADR-012](ADR-012-haversine-distance-sort-and-expo-location.md) | Pure TS Haversine distance sort and `expo-location` foreground permissions | Accepted |
-| [ADR-013](ADR-013-render-free-tier-deployment.md) | Render free-tier web service deployment and ephemeral SQLite trade-off | Accepted |
+| [ADR-013](ADR-013-railway-backend-deployment.md) | Railway backend deployment (`railway.json`, `PORT=8080`) and ephemeral SQLite trade-off | Accepted |
 
 ## ADR Template
 
