@@ -3,6 +3,7 @@ import type {
   FilterOptionsResponse,
   PaginatedResponse,
   PriceTierOption,
+  RestaurantDetail,
   RestaurantSummary,
 } from '../types/api';
 import {
@@ -10,6 +11,7 @@ import {
   decodeRestaurantCursor,
   encodeRestaurantCursor,
 } from '../utils/cursor';
+import { AppError } from '../utils/errors';
 import type { RestaurantListQuery, RestaurantSort } from '../validators/restaurants.schema';
 
 const PRICE_TIERS: PriceTierOption[] = [
@@ -77,5 +79,13 @@ export class RestaurantsService {
         limit: query.limit,
       },
     };
+  }
+
+  getById(id: number): RestaurantDetail {
+    const restaurant = this.restaurantsRepo.findById(id);
+    if (!restaurant) {
+      throw AppError.restaurantNotFound();
+    }
+    return restaurant;
   }
 }

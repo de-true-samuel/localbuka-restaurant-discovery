@@ -47,3 +47,17 @@ export interface FilterOptionsResponse {
   dietaryOptions: FilterOption[];
   priceTiers: PriceTierOption[];
 }
+
+export interface ReviewAuthor {
+  id: number;
+  displayName: string;
+}
+
+export interface ReviewDto {
+  id: number;
+  restaurantId: number;
+  rating: number;
+  comment: string;
+  author: ReviewAuthor;
+  createdAt: string;
+}

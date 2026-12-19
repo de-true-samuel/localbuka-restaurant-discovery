@@ -225,3 +225,41 @@ export function parsePositiveIntId(rawId: unknown, fieldName = 'id'): number {
   }
   return num;
 }
+
+export interface ReviewsListQuery {
+  limit: number;
+  cursor?: string;
+}
+
+export function parseReviewsListQuery(rawQuery: Record<string, unknown>): ReviewsListQuery {
+  const fieldErrors: FieldErrors = {};
+
+  let limit = 20;
+  if (rawQuery.limit !== undefined) {
+    if (typeof rawQuery.limit !== 'string' || !STRICT_INT_REGEX.test(rawQuery.limit.trim())) {
+      addFieldError(fieldErrors, 'limit', 'Must be an integer between 1 and 50');
+    } else {
+      const num = Number(rawQuery.limit.trim());
+      if (num < 1 || num > 50) {
+        addFieldError(fieldErrors, 'limit', 'Must be an integer between 1 and 50');
+      } else {
+        limit = num;
+      }
+    }
+  }
+
+  let cursor: string | undefined;
+  if (rawQuery.cursor !== undefined) {
+    if (typeof rawQuery.cursor !== 'string' || rawQuery.cursor.trim().length === 0) {
+      addFieldError(fieldErrors, 'cursor', 'Cursor must be a non-empty string');
+    } else {
+      cursor = rawQuery.cursor.trim();
+    }
+  }
+
+  if (Object.keys(fieldErrors).length > 0) {
+    throw AppError.validation('Invalid query parameters', fieldErrors);
+  }
+
+  return { limit, cursor };
+}

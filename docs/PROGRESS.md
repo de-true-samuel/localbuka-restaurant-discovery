@@ -45,8 +45,10 @@
 
 - `T-12`: TDD `DiscoveryScreen.test.tsx` (loading, empty + Clear All Filters, error + Retry) + wired complete `DiscoveryScreen.tsx`, `RestaurantList.tsx` (`onEndReached`, `RefreshControl`, pagination retry footer), and `RootNavigator.tsx` (`headerShown: false` for Discovery). Switched `SafeAreaView` to `react-native-safe-area-context`. Frontend: `4` suites, `10/10` passing; `typecheck` green. **Milestone 3 complete.**
 
+- `T-13`: Implemented `GET /api/v1/restaurants/:id` and paginated `GET /api/v1/restaurants/:id/reviews` (public `{ id, displayName }` author projection, Base64URL `{ v, createdAt, id }` cursor encode/decode, `400 INVALID_CURSOR`, `404 RESTAURANT_NOT_FOUND`, `400 VALIDATION_ERROR` for invalid IDs). Backend: `5` suites, `46/46` passing; `typecheck` & `build` green.
+
 ## In Progress
-- None — ready to start Milestone 4 (`T-13`: backend `GET /api/v1/restaurants/:id` & paginated `/reviews`).
+- None — ready to start `T-14a` (backend users repository, auth service, and Zod schemas).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -67,8 +69,8 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-13` (backend `GET /api/v1/restaurants/:id` & paginated `/reviews` with public author projection).
-2. Execute `T-14a` & `T-14b` (backend auth: `users.repo`, `auth.service`, `signup`/`login`/`me`, `requireAuth` w/ TDD `auth.test.ts`).
+1. Execute `T-14a` (`users.repo.ts`, `auth.service.ts` w/ `bcryptjs` cost 10 & `HS256` JWT, `auth.schema.ts`) and `T-14b` (routes, `requireAuth` middleware, TDD `auth.test.ts`).
+2. Execute `T-15` (TDD `POST /api/v1/restaurants/:id/reviews` w/ atomic rating/count transaction).
 3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 
 ## Gotchas

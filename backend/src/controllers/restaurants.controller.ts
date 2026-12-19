@@ -1,10 +1,14 @@
 import type { RequestHandler } from 'express';
 import type { RestaurantsService } from '../services/restaurants.service';
-import { parseRestaurantListQuery } from '../validators/restaurants.schema';
+import {
+  parsePositiveIntId,
+  parseRestaurantListQuery,
+} from '../validators/restaurants.schema';
 
 export function createRestaurantsController(service: RestaurantsService): {
   list: RequestHandler;
   filters: RequestHandler;
+  getById: RequestHandler;
 } {
   return {
     list: (req, res) => {
@@ -14,6 +18,11 @@ export function createRestaurantsController(service: RestaurantsService): {
     },
     filters: (_req, res) => {
       const result = service.getFilters();
+      res.status(200).json(result);
+    },
+    getById: (req, res) => {
+      const id = parsePositiveIntId(req.params.id, 'id');
+      const result = service.getById(id);
       res.status(200).json(result);
     },
   };

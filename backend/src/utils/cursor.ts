@@ -86,3 +86,50 @@ export function decodeRestaurantCursor(
     filterHash: record.filterHash as string,
   };
 }
+
+export interface ReviewCursorPayload {
+  v: 1;
+  createdAt: string;
+  id: number;
+}
+
+export function encodeReviewCursor(payload: ReviewCursorPayload): string {
+  return Buffer.from(JSON.stringify(payload), 'utf-8').toString('base64url');
+}
+
+export function decodeReviewCursor(rawCursor: string): ReviewCursorPayload {
+  if (!/^[A-Za-z0-9_-]+$/.test(rawCursor)) {
+    throw AppError.invalidCursor();
+  }
+
+  let parsed: unknown;
+  try {
+    const json = Buffer.from(rawCursor, 'base64url').toString('utf-8');
+    parsed = JSON.parse(json);
+  } catch {
+    throw AppError.invalidCursor();
+  }
+
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw AppError.invalidCursor();
+  }
+
+  const record = parsed as Record<string, unknown>;
+  const isValid =
+    record.v === 1 &&
+    typeof record.createdAt === 'string' &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(record.createdAt) &&
+    typeof record.id === 'number' &&
+    Number.isSafeInteger(record.id) &&
+    record.id > 0;
+
+  if (!isValid) {
+    throw AppError.invalidCursor();
+  }
+
+  return {
+    v: 1,
+    createdAt: record.createdAt as string,
+    id: record.id as number,
+  };
+}

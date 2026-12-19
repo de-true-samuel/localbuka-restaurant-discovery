@@ -343,3 +343,97 @@ describe('FR-4, FR-5, FR-6 & NFR-3: search, combined filters, sort & keyset curs
     expect(wrongFilter.body.error.code).toBe('INVALID_CURSOR');
   });
 });
+
+describe('FR-7: GET /api/v1/restaurants/:id and /reviews', () => {
+  let handle: TestDbHandle;
+
+  beforeEach(() => {
+    handle = createSeededTestDb();
+  });
+
+  afterEach(() => {
+    handle.close();
+  });
+
+  it('returns full restaurant detail DTO with createdAt, latitude, and longitude', async () => {
+    const app = createApp({ db: handle.db, corsOrigins: ['http://localhost:8081'] });
+
+    const res = await request(app).get('/api/v1/restaurants/1');
+    expect(res.status).toBe(200);
+    expect(res.body.id).toBe(1);
+    expect(res.body.name).toBe('Buka Express Yaba');
+    expect(res.body).toHaveProperty('createdAt');
+    expect(res.body).toHaveProperty('latitude');
+    expect(res.body).toHaveProperty('longitude');
+    expect(res.body).not.toHaveProperty('short_description');
+  });
+
+  it('rejects invalid restaurant IDs with 400 and missing IDs with 404', async () => {
+    const app = createApp({ db: handle.db, corsOrigins: ['http://localhost:8081'] });
+
+    for (const badId of ['abc', '0', '-1']) {
+      const res = await request(app).get(`/api/v1/restaurants/${badId}`);
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    }
+
+    const missing = await request(app).get('/api/v1/restaurants/999999');
+    expect(missing.status).toBe(404);
+    expect(missing.body.error.code).toBe('RESTAURANT_NOT_FOUND');
+
+    const missingReviews = await request(app).get('/api/v1/restaurants/999999/reviews');
+    expect(missingReviews.status).toBe(404);
+    expect(missingReviews.body.error.code).toBe('RESTAURANT_NOT_FOUND');
+  });
+
+  it('returns newest-first paginated reviews without leaking email or passwordHash', async () => {
+    const app = createApp({ db: handle.db, corsOrigins: ['http://localhost:8081'] });
+
+    // Restaurant 9 (Bole Alley PH) has 3 seeded reviews
+    const page1 = await request(app).get('/api/v1/restaurants/9/reviews?limit=2');
+    expect(page1.status).toBe(200);
+    expect(page1.body.data).toHaveLength(2);
+    expect(page1.body.pageInfo.hasMore).toBe(true);
+    expect(typeof page1.body.pageInfo.nextCursor).toBe('string');
+
+    for (const review of page1.body.data as Array<Record<string, unknown>>) {
+      const author = review.author as Record<string, unknown>;
+      expect(Object.keys(author).sort()).toEqual(['displayName', 'id']);
+      expect(author).not.toHaveProperty('email');
+      expect(author).not.toHaveProperty('passwordHash');
+    }
+
+    const page2 = await request(app).get(
+      `/api/v1/restaurants/9/reviews?limit=2&cursor=${encodeURIComponent(page1.body.pageInfo.nextCursor as string)}`,
+    );
+    expect(page2.status).toBe(200);
+    expect(page2.body.data).toHaveLength(1);
+    expect(page2.body.pageInfo.hasMore).toBe(false);
+    expect(page2.body.pageInfo.nextCursor).toBeNull();
+
+    const allReviews = [...page1.body.data, ...page2.body.data] as Array<{
+      id: number;
+      createdAt: string;
+    }>;
+    expect(new Set(allReviews.map((r) => r.id)).size).toBe(3);
+    for (let i = 1; i < allReviews.length; i += 1) {
+      expect(allReviews[i - 1].createdAt >= allReviews[i].createdAt).toBe(true);
+    }
+
+    const badCursor = await request(app).get('/api/v1/restaurants/9/reviews?cursor=bad!');
+    expect(badCursor.status).toBe(400);
+    expect(badCursor.body.error.code).toBe('INVALID_CURSOR');
+  });
+
+  it('returns empty page for a zero-review restaurant', async () => {
+    const app = createApp({ db: handle.db, corsOrigins: ['http://localhost:8081'] });
+
+    // Chin-Chin Bakehouse (id 14) has 0 reviews
+    const res = await request(app).get('/api/v1/restaurants/14/reviews');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      data: [],
+      pageInfo: { nextCursor: null, hasMore: false, limit: 20 },
+    });
+  });
+});

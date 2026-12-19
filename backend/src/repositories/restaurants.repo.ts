@@ -1,5 +1,5 @@
 import type { SqliteDatabase } from '../db/connection';
-import type { FilterOption, RestaurantSummary } from '../types/api';
+import type { FilterOption, RestaurantDetail, RestaurantSummary } from '../types/api';
 import { escapeLikePattern, type RestaurantCursorPayload } from '../utils/cursor';
 import type { RestaurantListQuery, RestaurantSort } from '../validators/restaurants.schema';
 
@@ -15,6 +15,12 @@ interface RestaurantRow {
   is_open_now: number;
   neighborhood: string;
   city: string;
+}
+
+interface RestaurantDetailRow extends RestaurantRow {
+  latitude: number | null;
+  longitude: number | null;
+  created_at: string;
 }
 
 interface RestaurantTagRow {
@@ -213,5 +219,69 @@ export class RestaurantsRepository {
         dietaryById.get(row.id) ?? [],
       ),
     );
+  }
+
+  existsById(id: number): boolean {
+    const row = this.db.prepare('SELECT 1 FROM restaurants WHERE id = ?').get(id);
+    return row !== undefined;
+  }
+
+  findById(id: number): RestaurantDetail | null {
+    const row = this.db
+      .prepare(
+        `SELECT
+           r.id,
+           r.name,
+           r.short_description,
+           r.image_url,
+           r.price_tier,
+           r.rating,
+           r.review_count,
+           r.delivery_time_minutes,
+           r.is_open_now,
+           r.neighborhood,
+           r.city,
+           r.latitude,
+           r.longitude,
+           r.created_at
+         FROM restaurants r
+         WHERE r.id = ?`,
+      )
+      .get(id) as RestaurantDetailRow | undefined;
+
+    if (!row) {
+      return null;
+    }
+
+    const cuisineRows = this.db
+      .prepare(
+        `SELECT rc.restaurant_id, c.name
+         FROM restaurant_cuisines rc
+         INNER JOIN cuisines c ON c.id = rc.cuisine_id
+         WHERE rc.restaurant_id = ?
+         ORDER BY c.name ASC`,
+      )
+      .all(id) as RestaurantTagRow[];
+
+    const dietaryRows = this.db
+      .prepare(
+        `SELECT rdo.restaurant_id, d.name
+         FROM restaurant_dietary_options rdo
+         INNER JOIN dietary_options d ON d.id = rdo.dietary_option_id
+         WHERE rdo.restaurant_id = ?
+         ORDER BY d.name ASC`,
+      )
+      .all(id) as RestaurantTagRow[];
+
+    return {
+      ...mapRestaurantSummaryRow(
+        row,
+        cuisineRows.map((c) => c.name),
+        dietaryRows.map((d) => d.name),
+      ),
+      latitude: row.latitude,
+      longitude: row.longitude,
+      createdAt: row.created_at,
+    };
   }
 }

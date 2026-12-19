@@ -199,7 +199,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 
 ### Milestone 4: Auth, Detail Screen & Reviews
 
-#### `T-13`: Backend Restaurant Detail & Paginated Reviews Read Endpoints
+#### `T-13`: Backend Restaurant Detail & Paginated Reviews Read Endpoints *(Done)*
 - **Implements:** `FR-7`, `NFR-3`
 - **Depends on:** `T-06`
 - **Goal:** Implement `GET /api/v1/restaurants/:id` and `GET /api/v1/restaurants/:id/reviews` (newest first, cursor-paginated, public author projection `{ id, displayName }` only).
@@ -353,7 +353,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `FR-4` | Search (name, cuisine, description, escaped `LIKE`) | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Done |
 | `FR-5` | Combinable filters + strict `openNow` | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Done |
 | `FR-6` | Sorting + keyset cursor pagination | `T-06`, `T-09` | `backend/src/utils/cursor.ts`, `services/restaurants.service.ts` | `restaurants.test.ts` | Done |
-| `FR-7` | Restaurant detail + paginated reviews | `T-13` | `backend/src/repositories/reviews.repo.ts`, `controllers/reviews.controller.ts` | `restaurants.test.ts`, `reviews.test.ts` | Pending |
+| `FR-7` | Restaurant detail + paginated reviews | `T-13` | `backend/src/repositories/reviews.repo.ts`, `controllers/reviews.controller.ts` | `restaurants.test.ts` | Done |
 | `FR-8` | Auth (`signup`, `login`, `me`) | `T-14a`, `T-14b` | `backend/src/services/auth.service.ts`, `middleware/auth.ts` | `auth.test.ts` | Pending |
 | `FR-9` | `POST /reviews` (JWT `sub`, atomic tx) | `T-15` | `backend/src/services/reviews.service.ts`, `repositories/reviews.repo.ts` | `reviews.test.ts` | Pending |
 | `FR-10` | Uniform error envelope & input limits | `T-03`, `T-08` | `backend/src/middleware/errorHandler.ts`, `utils/errors.ts` | `health.test.ts`, `restaurants.test.ts` | Done |
