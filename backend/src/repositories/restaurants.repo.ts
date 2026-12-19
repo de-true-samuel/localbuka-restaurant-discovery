@@ -1,5 +1,5 @@
 import type { SqliteDatabase } from '../db/connection';
-import type { RestaurantSummary } from '../types/api';
+import type { FilterOption, RestaurantSummary } from '../types/api';
 
 interface RestaurantRow {
   id: number;
@@ -57,6 +57,18 @@ export function mapRestaurantSummaryRow(
 
 export class RestaurantsRepository {
   constructor(private readonly db: SqliteDatabase) {}
+
+  getFilterOptions(): { cuisines: FilterOption[]; dietaryOptions: FilterOption[] } {
+    const cuisines = this.db
+      .prepare('SELECT slug, name FROM cuisines ORDER BY name ASC')
+      .all() as FilterOption[];
+
+    const dietaryOptions = this.db
+      .prepare('SELECT slug, name FROM dietary_options ORDER BY name ASC')
+      .all() as FilterOption[];
+
+    return { cuisines, dietaryOptions };
+  }
 
   listBasic(limitPlusOne: number): RestaurantSummary[] {
     const rows = this.db

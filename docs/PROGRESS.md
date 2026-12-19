@@ -35,8 +35,10 @@
 
 - `T-07`: Generated 8 cohesive `480×360` PNG category assets in `frontend/assets/` (`nigerian.png`, `suya-and-grill.png`, `swallow.png`, `pepper-soup.png`, `jollof.png`, `continental.png`, `desserts.png`, `default.png`), added `utils/images.ts` (`resolveRestaurantImage` w/ default fallback), `utils/format.ts`, `services/restaurantsApi.ts`, `StateViews.tsx`, memoized `RestaurantCard.tsx` (`onError` fallback + `"New"` badge), `RestaurantList.tsx`, live `DiscoveryScreen.tsx` (zero mocks), and `__tests__/images.test.ts` (2 suites, 6/6 frontend tests passing). **Milestone 2 complete.**
 
+- `T-08`: Added `validators/restaurants.schema.ts` (strict `parseRestaurantListQuery` canonicalizing comma-separated/repeated arrays, strict `openNow` `"true"`/`"false"`, strict `minRating`/`priceTier`/`limit`, `q` max 100 chars, and `parsePositiveIntId`), `GET /api/v1/filters` (`routes/filters.routes.ts`), and 16 new tests in `tests/restaurants.test.ts` (`5` suites, `36/36` passing).
+
 ## In Progress
-- None — ready to start Milestone 3 (`T-08`: `GET /api/v1/filters` & strict Zod query validation).
+- None — ready to start `T-09` (TDD full search, combined filters, all 6 sort/order comparators, and keyset cursor engine).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -57,8 +59,8 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-08` (`GET /api/v1/filters` & strict Zod query validation).
-2. Execute `T-09` (TDD search/combined filters/sort/keyset cursor engine).
+1. Execute `T-09` (TDD search/combined filters/sort/keyset cursor engine + `utils/cursor.ts`).
+2. Execute `T-10` (`useDebounce` TDD, `queryParams.ts`, `useFilterOptions`, `useRestaurantsDiscovery`).
 3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 
 ## Gotchas

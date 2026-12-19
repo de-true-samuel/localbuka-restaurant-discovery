@@ -132,7 +132,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 
 ### Milestone 3: Full Discovery (Search, Filters, Sort, Pagination)
 
-#### `T-08`: Filter Metadata Endpoint (`GET /api/v1/filters`) & Zod Query Validation
+#### `T-08`: Filter Metadata Endpoint (`GET /api/v1/filters`) & Zod Query Validation *(Done)*
 - **Implements:** `FR-3`, `FR-4`, `FR-5`, `FR-10`
 - **Depends on:** `T-06`
 - **Goal:** Add `GET /api/v1/filters` plus strict Zod query validation for `q`, `cuisine`, `priceTier`, `minRating`, `dietary`, `openNow`, `sort`, `order`, `limit`, `cursor`.
@@ -349,14 +349,14 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | --- | --- | --- | --- | --- | --- |
 | `FR-1` | Schema & idempotent seed (55 restaurants) | `T-02`, `T-05a`, `T-05b` | `backend/src/db/{schema.sql,migrate.ts,seedData.ts,seed.ts}` | `schema.test.ts`, `seedData.test.ts`, `seed.test.ts` | Done |
 | `FR-2` | `GET /api/v1/health` | `T-03` | `backend/src/routes/health.routes.ts`, `controllers/health.controller.ts` | `health.test.ts` | Done |
-| `FR-3` | `GET /api/v1/filters` | `T-08` | `backend/src/routes/restaurants.routes.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
-| `FR-4` | Search (name, cuisine, description, escaped `LIKE`) | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
-| `FR-5` | Combinable filters + strict `openNow` | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
+| `FR-3` | `GET /api/v1/filters` | `T-08` | `backend/src/routes/filters.routes.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Done |
+| `FR-4` | Search (name, cuisine, description, escaped `LIKE`) | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | In Progress (`T-08` validation done) |
+| `FR-5` | Combinable filters + strict `openNow` | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | In Progress (`T-08` validation done) |
 | `FR-6` | Sorting + keyset cursor pagination | `T-06`, `T-09` | `backend/src/utils/cursor.ts`, `services/restaurants.service.ts` | `restaurants.test.ts` | In Progress (`T-06` basic list done) |
 | `FR-7` | Restaurant detail + paginated reviews | `T-13` | `backend/src/repositories/reviews.repo.ts`, `controllers/reviews.controller.ts` | `restaurants.test.ts`, `reviews.test.ts` | Pending |
 | `FR-8` | Auth (`signup`, `login`, `me`) | `T-14a`, `T-14b` | `backend/src/services/auth.service.ts`, `middleware/auth.ts` | `auth.test.ts` | Pending |
 | `FR-9` | `POST /reviews` (JWT `sub`, atomic tx) | `T-15` | `backend/src/services/reviews.service.ts`, `repositories/reviews.repo.ts` | `reviews.test.ts` | Pending |
-| `FR-10` | Uniform error envelope & input limits | `T-03`, `T-08` | `backend/src/middleware/errorHandler.ts`, `utils/errors.ts` | `health.test.ts`, `restaurants.test.ts`, `auth.test.ts` | In Progress (`T-03` done) |
+| `FR-10` | Uniform error envelope & input limits | `T-03`, `T-08` | `backend/src/middleware/errorHandler.ts`, `utils/errors.ts` | `health.test.ts`, `restaurants.test.ts` | Done |
 | `FR-11` | Discovery search/debounce/filters/chips/sort | `T-10`, `T-11`, `T-12` | `frontend/src/hooks/useDebounce.ts`, `components/{SearchHeader,FilterModal,ActiveFilterChips}.tsx` | `useDebounce.test.ts` | Pending |
 | `FR-12` | Virtualized list + loading/empty/error/retry | `T-07`, `T-10`, `T-12` | `frontend/src/components/{RestaurantList,RestaurantCard,StateViews}.tsx` | `images.test.ts`, `DiscoveryScreen.test.tsx` | In Progress (`T-07` done) |
 | `FR-13` | Detail screen + cross-screen rating sync | `T-17`, `T-18` | `frontend/src/screens/RestaurantDetailScreen.tsx`, `hooks/useRestaurantDetail.ts` | Manual smoke test | Pending |
