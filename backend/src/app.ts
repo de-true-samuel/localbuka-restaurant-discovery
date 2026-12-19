@@ -3,6 +3,7 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { SqliteDatabase } from './db/connection';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { createRateLimiters, type RateLimitConfig } from './middleware/rateLimit';
 import { requestIdMiddleware } from './middleware/requestId';
 import { UsersRepository } from './repositories/users.repo';
 import { createAuthRouter } from './routes/auth.routes';
@@ -15,6 +16,8 @@ export interface CreateAppOptions {
   db: SqliteDatabase;
   corsOrigins: string[];
   authConfig?: AuthServiceConfig;
+  trustProxy?: boolean | number;
+  rateLimitConfig?: RateLimitConfig;
 }
 
 function resolveAuthConfig(override?: AuthServiceConfig): AuthServiceConfig {
@@ -31,9 +34,18 @@ function resolveAuthConfig(override?: AuthServiceConfig): AuthServiceConfig {
   };
 }
 
-export function createApp({ db, corsOrigins, authConfig }: CreateAppOptions): Express {
+export function createApp({
+  db,
+  corsOrigins,
+  authConfig,
+  trustProxy = false,
+  rateLimitConfig,
+}: CreateAppOptions): Express {
   const app = express();
   const allowedOrigins = new Set(corsOrigins);
+  const rateLimiters = createRateLimiters(rateLimitConfig);
+
+  app.set('trust proxy', trustProxy);
 
   const usersRepo = new UsersRepository(db);
   const authService = new AuthService(usersRepo, resolveAuthConfig(authConfig));
@@ -55,9 +67,21 @@ export function createApp({ db, corsOrigins, authConfig }: CreateAppOptions): Ex
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/api/v1/health', createHealthRouter(db));
-  app.use('/api/v1/filters', createFiltersRouter(db));
-  app.use('/api/v1/auth', createAuthRouter(authService));
-  app.use('/api/v1/restaurants', createRestaurantsRouter(db, authService));
+  app.use('/api/v1/filters', createFiltersRouter(db, rateLimiters.readLimiter));
+  app.use(
+    '/api/v1/auth',
+    createAuthRouter(authService, {
+      authLimiter: rateLimiters.authLimiter,
+      readLimiter: rateLimiters.readLimiter,
+    }),
+  );
+  app.use(
+    '/api/v1/restaurants',
+    createRestaurantsRouter(db, authService, {
+      readLimiter: rateLimiters.readLimiter,
+      reviewsLimiter: rateLimiters.reviewsLimiter,
+    }),
+  );
 
   app.use(notFoundHandler);
   app.use(errorHandler);

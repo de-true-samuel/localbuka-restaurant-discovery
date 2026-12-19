@@ -37,6 +37,27 @@ const envSchema = z
       .default('demo@localbuka.test')
       .pipe(z.email('DEMO_USER_EMAIL must be a valid email address')),
     DEMO_USER_PASSWORD: z.string().optional(),
+    TRUST_PROXY: z
+      .string()
+      .trim()
+      .default('false')
+      .transform((val, ctx): boolean | number => {
+        const lower = val.toLowerCase();
+        if (lower === 'false' || lower === '0' || lower === '') {
+          return false;
+        }
+        if (lower === 'true') {
+          return true;
+        }
+        if (/^[1-9]\d*$/.test(val)) {
+          return Number(val);
+        }
+        ctx.addIssue({
+          code: 'custom',
+          message: 'TRUST_PROXY must be "false", "true", or a positive integer hop count (e.g., 1)',
+        });
+        return z.NEVER;
+      }),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV !== 'test' && data.JWT_SECRET.length < 32) {
@@ -71,6 +92,7 @@ export type AppEnv = {
   corsOrigins: string[];
   demoUserEmail: string;
   demoUserPassword?: string;
+  trustProxy: boolean | number;
 };
 
 export function loadEnv(raw: NodeJS.ProcessEnv = process.env): AppEnv {
@@ -91,6 +113,7 @@ export function loadEnv(raw: NodeJS.ProcessEnv = process.env): AppEnv {
     corsOrigins: result.data.CORS_ORIGIN,
     demoUserEmail: result.data.DEMO_USER_EMAIL,
     demoUserPassword: result.data.DEMO_USER_PASSWORD,
+    trustProxy: result.data.TRUST_PROXY,
   };
 }
 

@@ -76,8 +76,10 @@
 
 - `B-00`: Bonus phase documentation complete (`FR-B1`–`FR-B5` in `docs/SPEC.md`, contracts/middleware/deploy updates in `docs/ARCHITECTURE.md`, Milestone 7 `B-00`–`B-05` & traceability rows in `docs/PLAN.md`, bonus test matrices in `docs/TESTING.md`, `docs/OPERATIONS.md` & `docs/PROBLEM.md` synced, and `ADR-009`–`ADR-013` authored under `docs/decisions/`). Sample JSON responses deferred to `B-05` so every example comes from live verified output.
 
+- `B-01`: Tiered API rate limiting complete (`express-rate-limit@8.7.6`, named import, in-memory store). Added `TRUST_PROXY` env var (default `false`; accepts `"true"` or positive integer hop count e.g. `1`), `ERROR_CODES.RATE_LIMITED`, `backend/src/middleware/rateLimit.ts` (strict `10/15m` on `POST /auth/signup|login`, moderate `20/15m` on `POST /restaurants/:id/reviews` before auth, generous `120/1m` on reads incl. `GET /auth/me`, `/health` exempt, uniform `429` envelope + `RateLimit-*`/`Retry-After`), wired through `createApp` with optional disable/override config, and added TDD `tests/rateLimit.test.ts`. Verified `typecheck`, `build`, **8/8 suites (69/69 passing)**, and live `curl` (`10×401 → 11th 429 RATE_LIMITED`, `/health` still `200`).
+
 ## In Progress
-- Bonus Phase unlocked (strictly one task at a time; next up: `B-01`).
+- Bonus Phase in progress (next up: `B-02` — Zero-dependency Accessibility & WCAG Contrast Pass).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -98,8 +100,8 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Run pre-code check and implement **`B-01` (Tiered API Rate Limiting with `express-rate-limit`)**.
-2. Proceed sequentially through `B-02` → `B-03` → `B-04` → `B-05` (with sample JSON responses added to `README.md` in `B-05`).
+1. Run pre-code check and implement **`B-02` (Zero-dependency Accessibility & WCAG Contrast Pass)**.
+2. Proceed sequentially through `B-03` → `B-04` → `B-05` (with sample JSON responses added to `README.md` in `B-05`).
 3. Owner external checks before sending final submission: confirm GitHub repo visibility, confirm `https://youtu.be/xxXPlsKiDnA` plays cleanly without login friction, and send reply within the 2-day window.
 
 ## Gotchas

@@ -11,6 +11,7 @@ function startServer(): void {
   const app = createApp({
     db,
     corsOrigins: env.corsOrigins,
+    trustProxy: env.trustProxy,
     authConfig: {
       jwtSecret: env.jwtSecret,
       jwtExpiresIn: env.jwtExpiresIn,

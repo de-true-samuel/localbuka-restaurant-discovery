@@ -341,7 +341,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Files touched:** `docs/{PROBLEM,SPEC,ARCHITECTURE,PLAN,TESTING,OPERATIONS,PROGRESS}.md`, `docs/decisions/README.md`, `docs/decisions/ADR-009..013-*.md`
 - **Acceptance:** Docs consistent across all requirements and decisions; zero code or dependency changes; sample JSON responses deferred to `B-05` so every example comes from live output.
 
-#### `B-01`: Tiered API Rate Limiting (`express-rate-limit`)
+#### `B-01`: Tiered API Rate Limiting (`express-rate-limit`) *(Done)*
 - **Implements:** `FR-B1`
 - **Depends on:** `B-00`
 - **Goal:** Install `express-rate-limit` (compatible w/ Express `5.3.0`), add `TRUST_PROXY` env var (default `false`), create `backend/src/middleware/rateLimit.ts`, wire tiered limiters in `app.ts` (exempt `/health`; configurable via `createApp` options so existing tests stay unaffected), and return uniform `429 RATE_LIMITED` envelopes with `RateLimit-*` / `Retry-After` headers.
@@ -421,7 +421,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `NFR-8` | Baseline accessibility, >= 44pt targets & contrast | `T-07`, `T-11`, `T-16`–`T-18` | `frontend/src/components/*.tsx` | Component review | Done |
 | `NFR-9` | Physical Phone (Expo Go) & networking matrix | `T-04`, `T-20`, `T-21` | `README.md`, `frontend/src/config/env.ts` | On-device smoke test | Done (all 10 steps verified on device) |
 | `NFR-10` | UTC ISO-8601 timestamps & SQL portability | `T-02` | `backend/src/db/schema.sql` | `schema.test.ts` | Done |
-| `FR-B1` | Tiered API rate limiting + `TRUST_PROXY` | `B-01` | `backend/src/middleware/rateLimit.ts`, `config/env.ts`, `app.ts` | `rateLimit.test.ts` | Planned |
+| `FR-B1` | Tiered API rate limiting + `TRUST_PROXY` | `B-01` | `backend/src/middleware/rateLimit.ts`, `config/env.ts`, `app.ts` | `rateLimit.test.ts` | Done |
 | `FR-B2` | Zero-dependency accessibility & contrast audit | `B-02` | `frontend/src/theme/tokens.ts`, `components/*.tsx`, `screens/*.tsx` | `DiscoveryScreen.test.tsx`, `ReviewForm.test.tsx` | Planned |
 | `FR-B3` | Offline page-1 default Discovery cache | `B-03` | `frontend/src/services/discoveryCache.ts`, `hooks/useRestaurantsDiscovery.ts` | `discoveryCache.test.ts`, `DiscoveryScreen.test.tsx` | Planned |
 | `FR-B4` | Haversine distance sort + `expo-location` | `B-04` | `backend/src/utils/geo.ts`, `db/seedData.ts`, `frontend/src/hooks/useUserLocation.ts` | `geo.test.ts`, `restaurants.test.ts`, `useUserLocation.test.ts` | Planned |

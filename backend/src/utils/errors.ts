@@ -8,6 +8,7 @@ export const ERROR_CODES = {
   NOT_FOUND: 'NOT_FOUND',
   RESTAURANT_NOT_FOUND: 'RESTAURANT_NOT_FOUND',
   EMAIL_ALREADY_EXISTS: 'EMAIL_ALREADY_EXISTS',
+  RATE_LIMITED: 'RATE_LIMITED',
   INTERNAL_ERROR: 'INTERNAL_ERROR',
 } as const;
 
@@ -88,6 +89,10 @@ export class AppError extends Error {
       ERROR_CODES.EMAIL_ALREADY_EXISTS,
       'An account with this email already exists',
     );
+  }
+
+  static rateLimited(message = 'Too many requests. Please try again later.'): AppError {
+    return new AppError(429, ERROR_CODES.RATE_LIMITED, message);
   }
 
   static internal(message = 'An unexpected error occurred'): AppError {
