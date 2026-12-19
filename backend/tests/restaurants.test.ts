@@ -448,3 +448,129 @@ describe('FR-7: GET /api/v1/restaurants/:id and /reviews', () => {
     });
   });
 });
+
+describe('FR-B4: distance sort, lat/lng validation, null coords & cursor pagination', () => {
+  let handle: TestDbHandle;
+
+  beforeEach(() => {
+    handle = createSeededTestDb();
+  });
+
+  afterEach(() => {
+    handle.close();
+  });
+
+  it('rejects missing, partial, empty, NaN, and out-of-range lat/lng values', async () => {
+    const app = createApp({ db: handle.db, corsOrigins: ['http://localhost:8081'] });
+
+    const invalidQueries = [
+      '?sort=distance',
+      '?sort=distance&lat=6.4474',
+      '?sort=distance&lng=3.4723',
+      '?sort=distance&lat=&lng=3.4723',
+      '?sort=distance&lat=91&lng=3.4723',
+      '?sort=distance&lat=6.4474&lng=181',
+      '?sort=distance&lat=abc&lng=3.4723',
+      '?sort=rating&lat=6.4474',
+    ];
+
+    for (const qs of invalidQueries) {
+      const res = await request(app).get(`/api/v1/restaurants${qs}`);
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+      expect(res.body.error.fieldErrors).toBeDefined();
+    }
+  });
+
+  it('orders ASC/DESC by distanceKm with id ASC tie-breaking and places null coordinates last', async () => {
+    const app = createApp({ db: handle.db, corsOrigins: ['http://localhost:8081'] });
+
+    // Force one restaurant to have null coords to prove null-last handling.
+    handle.db.prepare('UPDATE restaurants SET latitude = NULL, longitude = NULL WHERE id = 1').run();
+
+    const ascRes = await request(app).get(
+      '/api/v1/restaurants?sort=distance&order=asc&lat=6.4474&lng=3.4723&limit=50',
+    );
+    expect(ascRes.status).toBe(200);
+    const ascRows = ascRes.body.data as Array<{ id: number; distanceKm: number | null }>;
+    for (let i = 1; i < ascRows.length; i += 1) {
+      const prev = ascRows[i - 1];
+      const curr = ascRows[i];
+      if (prev.distanceKm === null) {
+        expect(curr.distanceKm).toBeNull();
+        expect(curr.id).toBeGreaterThan(prev.id);
+      } else if (curr.distanceKm !== null) {
+        expect(curr.distanceKm).toBeGreaterThanOrEqual(prev.distanceKm);
+        if (curr.distanceKm === prev.distanceKm) {
+          expect(curr.id).toBeGreaterThan(prev.id);
+        }
+      }
+    }
+
+    // Confirm restaurant 1 (null coords) appears strictly at the end on both asc and desc
+    const ascPage2 = await request(app).get(
+      `/api/v1/restaurants?sort=distance&order=asc&lat=6.4474&lng=3.4723&limit=50&cursor=${encodeURIComponent(ascRes.body.pageInfo.nextCursor as string)}`,
+    );
+    expect(ascPage2.status).toBe(200);
+    const ascPage2Rows = ascPage2.body.data as Array<{ id: number; distanceKm: number | null }>;
+    expect(ascPage2Rows[ascPage2Rows.length - 1]).toMatchObject({ id: 1, distanceKm: null });
+
+    const descRes = await request(app).get(
+      '/api/v1/restaurants?sort=distance&order=desc&lat=6.4474&lng=3.4723&limit=50',
+    );
+    expect(descRes.status).toBe(200);
+    const descRows = descRes.body.data as Array<{ id: number; distanceKm: number | null }>;
+    expect(descRows[0].distanceKm).not.toBeNull();
+    const descPage2 = await request(app).get(
+      `/api/v1/restaurants?sort=distance&order=desc&lat=6.4474&lng=3.4723&limit=50&cursor=${encodeURIComponent(descRes.body.pageInfo.nextCursor as string)}`,
+    );
+    expect(descPage2.status).toBe(200);
+    const descPage2Rows = descPage2.body.data as Array<{ id: number; distanceKm: number | null }>;
+    expect(descPage2Rows[descPage2Rows.length - 1]).toMatchObject({ id: 1, distanceKm: null });
+  });
+
+  it('traverses all 55 restaurants via distance cursor with 4-decimal hash stability', async () => {
+    const app = createApp({ db: handle.db, corsOrigins: ['http://localhost:8081'] });
+    handle.db.prepare('UPDATE restaurants SET latitude = NULL, longitude = NULL WHERE id = 1').run();
+
+    const seenIds: number[] = [];
+    let cursor: string | null = null;
+    let pages = 0;
+
+    do {
+      const qs = cursor
+        ? `?sort=distance&lat=6.44741&lng=3.47231&limit=10&cursor=${encodeURIComponent(cursor)}`
+        : '?sort=distance&lat=6.44742&lng=3.47232&limit=10';
+      const res = await request(app).get(`/api/v1/restaurants${qs}`);
+      expect(res.status).toBe(200);
+      for (const row of res.body.data as Array<{ id: number }>) {
+        seenIds.push(row.id);
+      }
+      cursor = res.body.pageInfo.nextCursor as string | null;
+      pages += 1;
+      if (pages === 1 && cursor) {
+        // Significantly different coordinates must invalidate the cursor.
+        const mismatch = await request(app).get(
+          `/api/v1/restaurants?sort=distance&lat=9.0765&lng=7.4754&limit=10&cursor=${encodeURIComponent(cursor)}`,
+        );
+        expect(mismatch.status).toBe(400);
+        expect(mismatch.body.error.code).toBe('INVALID_CURSOR');
+      }
+    } while (cursor);
+
+    expect(seenIds).toHaveLength(55);
+    expect(new Set(seenIds).size).toBe(55);
+    expect(seenIds[seenIds.length - 1]).toBe(1);
+  });
+
+  it('includes optional distanceKm on non-distance sorts when valid lat/lng are provided', async () => {
+    const app = createApp({ db: handle.db, corsOrigins: ['http://localhost:8081'] });
+    const res = await request(app).get(
+      '/api/v1/restaurants?sort=rating&lat=6.4474&lng=3.4723&limit=5',
+    );
+    expect(res.status).toBe(200);
+    for (const row of res.body.data as Array<{ distanceKm?: number | null }>) {
+      expect(typeof row.distanceKm).toBe('number');
+    }
+  });
+});

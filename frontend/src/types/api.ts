@@ -35,6 +35,7 @@ export interface RestaurantSummary {
   isOpenNow: boolean;
   neighborhood: string;
   city: string;
+  distanceKm?: number | null;
 }
 
 export interface RestaurantDetail extends RestaurantSummary {

@@ -1,4 +1,4 @@
-export type RestaurantSort = 'rating' | 'deliveryTime' | 'price';
+export type RestaurantSort = 'rating' | 'deliveryTime' | 'price' | 'distance';
 export type SortOrder = 'asc' | 'desc';
 
 export interface SortOption {
@@ -11,12 +11,14 @@ export const SORT_OPTIONS: readonly SortOption[] = [
   { value: 'rating', label: 'Top Rated', order: 'desc' },
   { value: 'deliveryTime', label: 'Fastest', order: 'asc' },
   { value: 'price', label: 'Lowest Price', order: 'asc' },
+  { value: 'distance', label: 'Nearest', order: 'asc' },
 ] as const;
 
 export const DEFAULT_SORT_ORDER: Record<RestaurantSort, SortOrder> = {
   rating: 'desc',
   deliveryTime: 'asc',
   price: 'asc',
+  distance: 'asc',
 };
 
 export interface RestaurantFilters {
@@ -59,6 +61,8 @@ export interface RestaurantsQueryParams {
   q?: string;
   filters: RestaurantFilters;
   sort: RestaurantSort;
+  lat?: number | null;
+  lng?: number | null;
   limit?: number;
   cursor?: string | null;
 }
@@ -99,6 +103,15 @@ export function buildRestaurantsQueryString(params: RestaurantsQueryParams): str
 
   search.set('sort', params.sort);
   search.set('order', DEFAULT_SORT_ORDER[params.sort]);
+  if (
+    typeof params.lat === 'number' &&
+    Number.isFinite(params.lat) &&
+    typeof params.lng === 'number' &&
+    Number.isFinite(params.lng)
+  ) {
+    search.set('lat', params.lat.toFixed(4));
+    search.set('lng', params.lng.toFixed(4));
+  }
   search.set('limit', String(params.limit ?? 12));
 
   if (params.cursor) {

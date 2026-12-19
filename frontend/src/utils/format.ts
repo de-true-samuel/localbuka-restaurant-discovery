@@ -24,6 +24,10 @@ export function formatDeliveryTime(minutes: number): string {
   return `${minutes} min`;
 }
 
+export function formatDistanceKm(km: number): string {
+  return `${km.toFixed(1)} km`;
+}
+
 export function formatRating(rating: number, reviewCount: number): string {
   if (reviewCount <= 0) {
     return 'New';

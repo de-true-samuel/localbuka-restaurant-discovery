@@ -82,8 +82,12 @@
 
 - `B-03`: Offline page-1 default Discovery cache complete. Installed `@react-native-async-storage/async-storage@2.2.0` via `npx expo install` (Expo SDK 58 / Expo Go compatible). Added `frontend/src/services/discoveryCache.ts` (`localbuka:discovery_cache:v1`, shape validation, safe corrupt-entry discard), wired default-only persistence and network/timeout offline fallback with `isShowingCachedRef` guard in `useRestaurantsDiscovery.ts`, added accessible warning banner (`"Showing cached results (offline)"` + formatted relative timestamp + `Retry`) in `DiscoveryScreen.tsx`, added isolated `Map`-backed AsyncStorage mock in `frontend/jest.setup.js`, and added TDD `discoveryCache.test.ts` + 3 `FR-B3` tests in `DiscoveryScreen.test.tsx`. Frontend: `typecheck` green, **6/6 suites (25/25 passing)**.
 
+- `B-04`: Sort by distance complete across backend & frontend.
+  - Backend: populated realistic deterministic Nigerian coordinates for **all 55** restaurants in `seedData.ts` (keeping DB columns nullable + idempotent coordinate backfill in `seed.ts`), added pure TS Haversine helper (`backend/src/utils/geo.ts`), extended `GET /api/v1/restaurants` with `sort=distance` (`lat`/`lng` required together & strictly bounded), optional `distanceKm` on DTOs when coords provided, 4-decimal canonical hash, and null-last `id ASC` tie-broken cursor pagination. Verified `typecheck`, `build`, **9/9 suites (77/77 passing)**, and local SQLite backfilled (`55/55` coords).
+  - Frontend: installed `expo-location` via `npx expo install` (Expo SDK 58 / Expo Go compatible), added `useUserLocation.ts`, `formatDistanceKm`, `"Nearest"` sort option with busy/locating state, `distanceKm` display on `RestaurantCard` & `RestaurantDetailScreen`, and graceful dismissible permission-denied fallback banner in `DiscoveryScreen.tsx`. Added TDD `useUserLocation.test.ts` + 2 `FR-B4` tests in `DiscoveryScreen.test.tsx`. Verified `typecheck` and **7/7 suites (30/30 passing)** (**16 suites, 107/107 total**).
+
 ## In Progress
-- Bonus Phase in progress (next up: `B-04` — Sort by Distance with Haversine + 55 seed coords + `expo-location`).
+- Bonus Phase in progress (final task: `B-05` — Render Free Web Service Blueprint + live sample JSON responses in `README.md`).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -104,8 +108,7 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Run pre-code check and implement **`B-04` (Sort by Distance — 55 seed coords, Haversine API, `expo-location`)**.
-2. Finish with **`B-05` (`backend/render.yaml` Render Free Web Service + live sample JSON responses in `README.md`)**.
+1. Run pre-code check and implement **`B-05` (`backend/render.yaml` Render Free Web Service Blueprint + live-verified sample JSON responses in `README.md`)**.
 3. Owner external checks before sending final submission: confirm GitHub repo visibility, confirm `https://youtu.be/xxXPlsKiDnA` plays cleanly without login friction, and send reply within the 2-day window.
 
 ## Gotchas

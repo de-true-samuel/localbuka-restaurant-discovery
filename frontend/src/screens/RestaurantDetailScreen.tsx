@@ -15,6 +15,7 @@ import { colors, radii, spacing, typography } from '../theme/tokens';
 import type { RestaurantDetail, Review } from '../types/api';
 import {
   formatDeliveryTime,
+  formatDistanceKm,
   formatPriceRange,
   formatPriceTier,
   formatRating,
@@ -23,6 +24,7 @@ import { getDefaultRestaurantImage, resolveRestaurantImage } from '../utils/imag
 
 interface RestaurantDetailScreenProps {
   restaurantId: number;
+  distanceKm?: number | null;
   renderReviewForm?: (context: {
     restaurant: RestaurantDetail;
     onReviewCreated: (
@@ -35,6 +37,7 @@ interface RestaurantDetailScreenProps {
 
 export function RestaurantDetailScreen({
   restaurantId,
+  distanceKm = null,
   renderReviewForm,
   onSummaryUpdated,
 }: RestaurantDetailScreenProps) {
@@ -126,6 +129,7 @@ export function RestaurantDetailScreen({
 
           <Text style={styles.locationText}>
             {restaurant.neighborhood}, {restaurant.city}  •  {formatDeliveryTime(restaurant.deliveryTimeMinutes)} delivery
+            {typeof distanceKm === 'number' ? `  •  ${formatDistanceKm(distanceKm)} away` : ''}
           </Text>
 
           <Text style={styles.description}>{restaurant.shortDescription}</Text>

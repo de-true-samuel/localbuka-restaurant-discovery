@@ -5,6 +5,7 @@ import { SORT_OPTIONS, type RestaurantSort } from '../utils/queryParams';
 interface FilterControlsBarProps {
   activeFilterCount: number;
   sort: RestaurantSort;
+  isLocating?: boolean;
   onOpenFilters: () => void;
   onChangeSort: (sort: RestaurantSort) => void;
 }
@@ -12,6 +13,7 @@ interface FilterControlsBarProps {
 export function FilterControlsBar({
   activeFilterCount,
   sort,
+  isLocating = false,
   onOpenFilters,
   onChangeSort,
 }: FilterControlsBarProps) {
@@ -49,13 +51,16 @@ export function FilterControlsBar({
 
         {SORT_OPTIONS.map((option) => {
           const isSelected = option.value === sort;
+          const isBusy = option.value === 'distance' && isLocating;
+          const displayLabel = isBusy ? 'Locating...' : option.label;
           return (
             <Pressable
               key={option.value}
               accessibilityRole="button"
-              accessibilityState={{ selected: isSelected }}
+              accessibilityState={{ selected: isSelected, busy: isBusy, disabled: isBusy }}
               accessibilityLabel={`Sort by ${option.label}`}
               accessibilityHint={`Sorts restaurants by ${option.label}`}
+              disabled={isBusy}
               onPress={() => onChangeSort(option.value)}
               style={({ pressed }) => [
                 styles.sortPill,
@@ -64,7 +69,7 @@ export function FilterControlsBar({
               ]}
             >
               <Text style={[styles.sortText, isSelected && styles.sortTextSelected]}>
-                {option.label}
+                {displayLabel}
               </Text>
             </Pressable>
           );

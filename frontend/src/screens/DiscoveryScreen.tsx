@@ -12,9 +12,11 @@ import {
   useRestaurantsDiscovery,
   type RestaurantSummaryPatch,
 } from '../hooks/useRestaurantsDiscovery';
+import { useUserLocation } from '../hooks/useUserLocation';
 import { colors, layout, radii, spacing, typography } from '../theme/tokens';
 import type { RestaurantSummary } from '../types/api';
 import { formatRelativeDate } from '../utils/format';
+import type { RestaurantSort } from '../utils/queryParams';
 
 interface DiscoveryScreenProps {
   onPressRestaurant?: (restaurant: RestaurantSummary) => void;
@@ -30,6 +32,24 @@ export function DiscoveryScreen({
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const { options: filterOptions } = useFilterOptions();
   const discovery = useRestaurantsDiscovery();
+  const userLocation = useUserLocation();
+
+  const handleChangeSort = (nextSort: RestaurantSort) => {
+    if (nextSort !== 'distance') {
+      userLocation.clearLocationError();
+      discovery.setSort(nextSort);
+      return;
+    }
+    if (userLocation.coords) {
+      discovery.setDistanceSort(userLocation.coords);
+      return;
+    }
+    void userLocation.requestLocation().then((coords) => {
+      if (coords) {
+        discovery.setDistanceSort(coords);
+      }
+    });
+  };
 
   const { applyRestaurantSummaryUpdate } = discovery;
   useEffect(() => {
@@ -50,9 +70,30 @@ export function DiscoveryScreen({
       <FilterControlsBar
         activeFilterCount={discovery.activeFilterCount}
         sort={discovery.sort}
+        isLocating={userLocation.isLocating}
         onOpenFilters={() => setFilterModalVisible(true)}
-        onChangeSort={discovery.setSort}
+        onChangeSort={handleChangeSort}
       />
+
+      {userLocation.locationError ? (
+        <View style={styles.offlineBanner}>
+          <Text
+            style={styles.offlineBannerText}
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+          >
+            {userLocation.locationError}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss location message"
+            onPress={userLocation.clearLocationError}
+            style={({ pressed }) => [styles.offlineRetryButton, pressed && styles.retryPressed]}
+          >
+            <Text style={styles.offlineRetryText}>Dismiss</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       <ActiveFilterChips
         filters={discovery.appliedFilters}

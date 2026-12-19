@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AppError, type FieldErrors } from '../utils/errors';
 
-export type RestaurantSort = 'rating' | 'deliveryTime' | 'price';
+export type RestaurantSort = 'rating' | 'deliveryTime' | 'price' | 'distance';
 export type SortOrder = 'asc' | 'desc';
 
 export interface RestaurantListQuery {
@@ -13,6 +13,8 @@ export interface RestaurantListQuery {
   openNow?: boolean;
   sort: RestaurantSort;
   order: SortOrder;
+  lat?: number;
+  lng?: number;
   limit: number;
   cursor?: string;
 }
@@ -21,9 +23,11 @@ const DEFAULT_ORDER_BY_SORT: Record<RestaurantSort, SortOrder> = {
   rating: 'desc',
   deliveryTime: 'asc',
   price: 'asc',
+  distance: 'asc',
 };
 
 const STRICT_NUMBER_REGEX = /^\d+(?:\.\d+)?$/;
+const STRICT_SIGNED_NUMBER_REGEX = /^-?\d+(?:\.\d+)?$/;
 const STRICT_INT_REGEX = /^\d+$/;
 
 function toStringArray(raw: unknown): string[] | null {
@@ -53,7 +57,7 @@ function addFieldError(errors: FieldErrors, field: string, message: string): voi
   errors[field].push(message);
 }
 
-const sortSchema = z.enum(['rating', 'deliveryTime', 'price']);
+const sortSchema = z.enum(['rating', 'deliveryTime', 'price', 'distance']);
 const orderSchema = z.enum(['asc', 'desc']);
 const openNowSchema = z.enum(['true', 'false']);
 
@@ -151,7 +155,7 @@ export function parseRestaurantListQuery(rawQuery: Record<string, unknown>): Res
   if (rawQuery.sort !== undefined) {
     const parsedSort = sortSchema.safeParse(rawQuery.sort);
     if (!parsedSort.success) {
-      addFieldError(fieldErrors, 'sort', 'Must be one of: rating, deliveryTime, price');
+      addFieldError(fieldErrors, 'sort', 'Must be one of: rating, deliveryTime, price, distance');
     } else {
       sort = parsedSort.data;
     }
@@ -165,6 +169,60 @@ export function parseRestaurantListQuery(rawQuery: Record<string, unknown>): Res
       addFieldError(fieldErrors, 'order', 'Must be either "asc" or "desc"');
     } else {
       order = parsedOrder.data;
+    }
+  }
+
+  // lat / lng: optional unless sort=distance; must be provided together and within bounds
+  let lat: number | undefined;
+  let lng: number | undefined;
+  const hasLat = rawQuery.lat !== undefined;
+  const hasLng = rawQuery.lng !== undefined;
+
+  if (hasLat) {
+    if (
+      typeof rawQuery.lat !== 'string' ||
+      !STRICT_SIGNED_NUMBER_REGEX.test(rawQuery.lat.trim())
+    ) {
+      addFieldError(fieldErrors, 'lat', 'Must be a number between -90 and 90');
+    } else {
+      const num = Number(rawQuery.lat.trim());
+      if (!Number.isFinite(num) || num < -90 || num > 90) {
+        addFieldError(fieldErrors, 'lat', 'Must be between -90 and 90');
+      } else {
+        lat = num;
+      }
+    }
+  }
+
+  if (hasLng) {
+    if (
+      typeof rawQuery.lng !== 'string' ||
+      !STRICT_SIGNED_NUMBER_REGEX.test(rawQuery.lng.trim())
+    ) {
+      addFieldError(fieldErrors, 'lng', 'Must be a number between -180 and 180');
+    } else {
+      const num = Number(rawQuery.lng.trim());
+      if (!Number.isFinite(num) || num < -180 || num > 180) {
+        addFieldError(fieldErrors, 'lng', 'Must be between -180 and 180');
+      } else {
+        lng = num;
+      }
+    }
+  }
+
+  if (sort === 'distance') {
+    if (!hasLat) {
+      addFieldError(fieldErrors, 'lat', 'lat is required when sort=distance');
+    }
+    if (!hasLng) {
+      addFieldError(fieldErrors, 'lng', 'lng is required when sort=distance');
+    }
+  } else if (hasLat !== hasLng) {
+    if (!hasLat) {
+      addFieldError(fieldErrors, 'lat', 'lat and lng must be provided together');
+    }
+    if (!hasLng) {
+      addFieldError(fieldErrors, 'lng', 'lat and lng must be provided together');
     }
   }
 
@@ -206,6 +264,8 @@ export function parseRestaurantListQuery(rawQuery: Record<string, unknown>): Res
     openNow,
     sort,
     order,
+    lat,
+    lng,
     limit,
     cursor,
   };

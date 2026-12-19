@@ -115,4 +115,15 @@ describe('FR-1: seed catalog invariants', () => {
       expect(descMatches).toHaveLength(1);
     }
   });
+
+  it('FR-B4: populates valid deterministic Nigerian coordinates for all 55 restaurants', () => {
+    for (const rest of SEED_RESTAURANTS) {
+      expect(typeof rest.latitude).toBe('number');
+      expect(typeof rest.longitude).toBe('number');
+      expect(rest.latitude!).toBeGreaterThanOrEqual(4);
+      expect(rest.latitude!).toBeLessThanOrEqual(14);
+      expect(rest.longitude!).toBeGreaterThanOrEqual(2);
+      expect(rest.longitude!).toBeLessThanOrEqual(15);
+    }
+  });
 });

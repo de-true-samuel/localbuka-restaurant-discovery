@@ -56,6 +56,7 @@ export function useRestaurantsDiscovery() {
     cloneFilters(EMPTY_FILTERS),
   );
   const [sort, setSort] = useState<RestaurantSort>('rating');
+  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
 
   const [items, setItems] = useState<RestaurantSummary[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -109,6 +110,8 @@ export function useRestaurantsDiscovery() {
             q: debouncedSearch,
             filters: appliedFilters,
             sort,
+            lat: userCoords?.lat,
+            lng: userCoords?.lng,
             limit: PAGE_LIMIT,
           },
           { signal: controller.signal },
@@ -168,7 +171,7 @@ export function useRestaurantsDiscovery() {
         }
       }
     },
-    [appliedFilters, debouncedSearch, isDefaultUnfilteredQuery, sort],
+    [appliedFilters, debouncedSearch, isDefaultUnfilteredQuery, sort, userCoords],
   );
 
   useEffect(() => {
@@ -197,6 +200,8 @@ export function useRestaurantsDiscovery() {
           q: debouncedSearch,
           filters: appliedFilters,
           sort,
+          lat: userCoords?.lat,
+          lng: userCoords?.lng,
           limit: PAGE_LIMIT,
           cursor: nextCursor,
         },
@@ -223,7 +228,7 @@ export function useRestaurantsDiscovery() {
         setIsLoadingMore(false);
       }
     }
-  }, [appliedFilters, debouncedSearch, hasMore, isInitialLoading, isRefreshing, nextCursor, sort]);
+  }, [appliedFilters, debouncedSearch, hasMore, isInitialLoading, isRefreshing, nextCursor, sort, userCoords]);
 
   const applyFilters = useCallback((next: RestaurantFilters) => {
     setAppliedFilters(cloneFilters(next));
@@ -270,6 +275,11 @@ export function useRestaurantsDiscovery() {
     );
   }, []);
 
+  const setDistanceSort = useCallback((coords: { lat: number; lng: number }) => {
+    setUserCoords(coords);
+    setSort('distance');
+  }, []);
+
   return {
     searchInput,
     setSearchInput,
@@ -281,6 +291,8 @@ export function useRestaurantsDiscovery() {
     clearAllFilters,
     sort,
     setSort,
+    setDistanceSort,
+    userCoords,
     items,
     hasMore,
     isInitialLoading,

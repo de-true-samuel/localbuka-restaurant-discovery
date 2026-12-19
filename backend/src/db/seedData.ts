@@ -115,6 +115,21 @@ function makeReview(
   return { reviewerKey, rating, comment, createdAt: ts };
 }
 
+const NEIGHBORHOOD_CENTERS: Readonly<Record<string, { lat: number; lng: number }>> = {
+  'Lekki Phase 1': { lat: 6.4474, lng: 3.4723 },
+  'Victoria Island': { lat: 6.4281, lng: 3.4219 },
+  Ikoyi: { lat: 6.4549, lng: 3.4246 },
+  Yaba: { lat: 6.5095, lng: 3.3711 },
+  Surulere: { lat: 6.4969, lng: 3.3566 },
+  'Ikeja GRA': { lat: 6.5818, lng: 3.3565 },
+  Gbagada: { lat: 6.5546, lng: 3.3867 },
+  'Wuse II': { lat: 9.0765, lng: 7.4754 },
+  Gwarinpa: { lat: 9.1103, lng: 7.4024 },
+  Maitama: { lat: 9.0882, lng: 7.4934 },
+  Bodija: { lat: 7.4209, lng: 3.9056 },
+  'GRA Phase 2': { lat: 4.8242, lng: 7.0018 },
+};
+
 function r(
   spec: Omit<SeedRestaurant, 'latitude' | 'longitude' | 'reviews'> & {
     lat?: number | null;
@@ -123,6 +138,12 @@ function r(
   },
   idx: number,
 ): SeedRestaurant {
+  const center = NEIGHBORHOOD_CENTERS[spec.neighborhood];
+  const latOffset = (((idx * 7) % 13) - 6) * 0.0022;
+  const lngOffset = (((idx * 11) % 13) - 6) * 0.0022;
+  const defaultLat = center ? Number((center.lat + latOffset).toFixed(4)) : null;
+  const defaultLng = center ? Number((center.lng + lngOffset).toFixed(4)) : null;
+
   return {
     name: spec.name,
     shortDescription: spec.shortDescription,
@@ -134,8 +155,8 @@ function r(
     isOpenNow: spec.isOpenNow,
     neighborhood: spec.neighborhood,
     city: spec.city,
-    latitude: spec.lat ?? null,
-    longitude: spec.lng ?? null,
+    latitude: spec.lat ?? defaultLat,
+    longitude: spec.lng ?? defaultLng,
     reviews: spec.reviews.map(([reviewerKey, rating, comment], rIdx) =>
       makeReview(reviewerKey, rating, comment, idx + rIdx, 12 + (rIdx % 9)),
     ),

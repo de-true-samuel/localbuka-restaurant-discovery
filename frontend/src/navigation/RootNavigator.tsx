@@ -16,7 +16,7 @@ import { colors, layout, radii, spacing, typography } from '../theme/tokens';
 
 export type RootStackParamList = {
   Discovery: undefined;
-  RestaurantDetail: { restaurantId: number };
+  RestaurantDetail: { restaurantId: number; distanceKm?: number | null };
   AuthModal: { reason?: 'session_expired' | 'review_required' } | undefined;
 };
 
@@ -101,7 +101,10 @@ function DiscoveryRoute({
       authSlot={authSlot}
       summaryPatch={summaryPatch}
       onPressRestaurant={(restaurant) =>
-        navigation.navigate('RestaurantDetail', { restaurantId: restaurant.id })
+        navigation.navigate('RestaurantDetail', {
+          restaurantId: restaurant.id,
+          distanceKm: restaurant.distanceKm ?? null,
+        })
       }
     />
   );
@@ -119,6 +122,7 @@ function RestaurantDetailRoute({
   return (
     <RestaurantDetailScreen
       restaurantId={route.params.restaurantId}
+      distanceKm={route.params.distanceKm ?? null}
       onSummaryUpdated={onSummaryUpdated}
       renderReviewForm={({ restaurant, onReviewCreated }) => (
         <ReviewForm

@@ -362,7 +362,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Files likely touched:** `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/services/discoveryCache.ts`, `frontend/src/hooks/useRestaurantsDiscovery.ts`, `frontend/src/screens/DiscoveryScreen.tsx`, `frontend/__tests__/discoveryCache.test.ts`, `frontend/__tests__/DiscoveryScreen.test.tsx`
 - **Acceptance:** Filtered/paginated fetches never overwrite default cache; corrupt entries safely ignored; unit + screen tests green.
 
-#### `B-04`: Sort by Distance (Haversine + Seed Coords + `expo-location`)
+#### `B-04`: Sort by Distance (Haversine + Seed Coords + `expo-location`) *(Done)*
 - **Implements:** `FR-B4`
 - **Depends on:** `B-03`
 - **Goal:** Populate realistic deterministic Nigerian coordinates for **all 55** restaurants in `seedData.ts`, add pure TS `backend/src/utils/geo.ts`, extend `GET /api/v1/restaurants` with `sort=distance` + strict `lat`/`lng` validation + optional `distanceKm` + 4-decimal canonical hash + null-last tie-breaking by `id ASC`. Frontend: install `expo-location` via `npx expo install`, add `useUserLocation.ts`, `"Nearest"` sort option, formatted `distanceKm` display, and graceful permission-denied fallback.
@@ -424,5 +424,5 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `FR-B1` | Tiered API rate limiting + `TRUST_PROXY` | `B-01` | `backend/src/middleware/rateLimit.ts`, `config/env.ts`, `app.ts` | `rateLimit.test.ts` | Done |
 | `FR-B2` | Zero-dependency accessibility & contrast audit | `B-02` | `frontend/src/theme/tokens.ts`, `components/*.tsx`, `screens/*.tsx` | `DiscoveryScreen.test.tsx`, `ReviewForm.test.tsx` | Done |
 | `FR-B3` | Offline page-1 default Discovery cache | `B-03` | `frontend/src/services/discoveryCache.ts`, `hooks/useRestaurantsDiscovery.ts` | `discoveryCache.test.ts`, `DiscoveryScreen.test.tsx` | Done |
-| `FR-B4` | Haversine distance sort + `expo-location` | `B-04` | `backend/src/utils/geo.ts`, `db/seedData.ts`, `frontend/src/hooks/useUserLocation.ts` | `geo.test.ts`, `restaurants.test.ts`, `useUserLocation.test.ts` | Planned |
+| `FR-B4` | Haversine distance sort + `expo-location` | `B-04` | `backend/src/utils/geo.ts`, `db/seedData.ts`, `frontend/src/hooks/useUserLocation.ts` | `geo.test.ts`, `restaurants.test.ts`, `useUserLocation.test.ts` | Done |
 | `FR-B5` | Render free-tier deployment + live JSON docs | `B-05` | `backend/render.yaml`, `README.md` | Render `/api/v1/health` + `curl` check | Planned |

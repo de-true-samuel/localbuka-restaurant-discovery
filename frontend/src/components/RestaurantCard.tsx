@@ -2,7 +2,12 @@ import { memo, useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radii, spacing, typography } from '../theme/tokens';
 import type { RestaurantSummary } from '../types/api';
-import { formatDeliveryTime, formatPriceTier, formatRating } from '../utils/format';
+import {
+  formatDeliveryTime,
+  formatDistanceKm,
+  formatPriceTier,
+  formatRating,
+} from '../utils/format';
 import { getDefaultRestaurantImage, resolveRestaurantImage } from '../utils/images';
 
 interface RestaurantCardProps {
@@ -24,13 +29,15 @@ function RestaurantCardComponent({ restaurant, onPress }: RestaurantCardProps) {
   const ratingLabel = formatRating(restaurant.rating, restaurant.reviewCount);
   const priceLabel = formatPriceTier(restaurant.priceTier);
   const deliveryLabel = formatDeliveryTime(restaurant.deliveryTimeMinutes);
+  const distanceLabel =
+    typeof restaurant.distanceKm === 'number' ? formatDistanceKm(restaurant.distanceKm) : null;
   const statusLabel = restaurant.isOpenNow ? 'Open' : 'Closed';
   const cuisinesLine = restaurant.cuisines.join(' • ');
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${restaurant.name}, ${statusLabel}, ${cuisinesLine}, ${ratingLabel}, ${priceLabel}, ${deliveryLabel}, ${restaurant.neighborhood}, ${restaurant.city}`}
+      accessibilityLabel={`${restaurant.name}, ${statusLabel}, ${cuisinesLine}, ${ratingLabel}, ${priceLabel}, ${deliveryLabel}, ${restaurant.neighborhood}, ${restaurant.city}${distanceLabel ? `, ${distanceLabel}` : ''}`}
       accessibilityHint={onPress ? 'Opens restaurant details and reviews' : undefined}
       accessibilityState={{ disabled: !onPress }}
       onPress={onPress ? () => onPress(restaurant) : undefined}
@@ -81,6 +88,7 @@ function RestaurantCardComponent({ restaurant, onPress }: RestaurantCardProps) {
 
         <Text style={styles.location} numberOfLines={2}>
           {restaurant.neighborhood}, {restaurant.city}
+          {distanceLabel ? `  •  ${distanceLabel}` : ''}
         </Text>
       </View>
     </Pressable>

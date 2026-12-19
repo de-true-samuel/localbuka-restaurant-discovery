@@ -10,7 +10,7 @@ export interface RestaurantCursorPayload {
   v: 1;
   sort: RestaurantSort;
   order: SortOrder;
-  value: number;
+  value: number | null;
   id: number;
   filterHash: string;
 }
@@ -19,10 +19,14 @@ export function escapeLikePattern(term: string): string {
   return term.replace(/[\\%_]/g, '\\$&');
 }
 
+function roundCoord(value?: number): number | null {
+  return value === undefined ? null : Number(value.toFixed(4));
+}
+
 export function computeFilterHash(
   query: Pick<
     RestaurantListQuery,
-    'q' | 'cuisines' | 'priceTiers' | 'minRating' | 'dietary' | 'openNow'
+    'q' | 'cuisines' | 'priceTiers' | 'minRating' | 'dietary' | 'openNow' | 'lat' | 'lng'
   >,
 ): string {
   const canonical = JSON.stringify({
@@ -32,6 +36,8 @@ export function computeFilterHash(
     minRating: query.minRating ?? null,
     dietary: query.dietary,
     openNow: query.openNow ?? null,
+    lat: roundCoord(query.lat),
+    lng: roundCoord(query.lng),
   });
 
   return crypto.createHash('sha256').update(canonical).digest('hex').slice(0, 8);
@@ -62,13 +68,15 @@ export function decodeRestaurantCursor(
   }
 
   const record = parsed as Record<string, unknown>;
+  const isValidValue =
+    (typeof record.value === 'number' && Number.isFinite(record.value)) ||
+    (expected.sort === 'distance' && record.value === null);
   const isValid =
     record.v === 1 &&
     record.sort === expected.sort &&
     record.order === expected.order &&
     record.filterHash === expected.filterHash &&
-    typeof record.value === 'number' &&
-    Number.isFinite(record.value) &&
+    isValidValue &&
     typeof record.id === 'number' &&
     Number.isSafeInteger(record.id) &&
     record.id > 0;
@@ -81,7 +89,7 @@ export function decodeRestaurantCursor(
     v: 1,
     sort: record.sort as RestaurantSort,
     order: record.order as SortOrder,
-    value: record.value as number,
+    value: record.value as number | null,
     id: record.id as number,
     filterHash: record.filterHash as string,
   };

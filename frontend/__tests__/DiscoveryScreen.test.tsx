@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Location from 'expo-location';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { DiscoveryScreen } from '../src/screens/DiscoveryScreen';
 import { AppApiError } from '../src/services/apiClient';
@@ -333,6 +334,92 @@ describe('FR-B3: offline discovery cache on DiscoveryScreen', () => {
       expect(screen.getByText('Server error occurred.')).toBeTruthy();
       expect(screen.queryByText(/Showing cached results \(offline\)/)).toBeNull();
     });
+    await view.unmount();
+  });
+});
+
+describe('FR-B4: Nearest distance sort & denied-location fallback', () => {
+  const mockedLocation = Location as jest.Mocked<typeof Location>;
+
+  beforeEach(() => {
+    mockedApi.fetchRestaurants.mockReset();
+    mockedApi.fetchFilterOptions.mockReset();
+    mockedLocation.requestForegroundPermissionsAsync.mockReset();
+    mockedLocation.getCurrentPositionAsync.mockReset();
+    mockedApi.fetchFilterOptions.mockResolvedValue({
+      cuisines: [{ slug: 'jollof', name: 'Jollof' }],
+      dietaryOptions: [{ slug: 'halal', name: 'Halal' }],
+      priceTiers: [{ tier: 1, label: '₦500–₦1,500', shortLabel: '₦' }],
+    });
+  });
+
+  it('degrades gracefully when location permission is denied and keeps other sorts working', async () => {
+    mockedLocation.requestForegroundPermissionsAsync.mockResolvedValueOnce({
+      status: 'denied',
+    } as Location.LocationPermissionResponse);
+    mockedApi.fetchRestaurants.mockResolvedValue({
+      data: [sampleRestaurant],
+      pageInfo: { nextCursor: null, hasMore: false, limit: 12 },
+    });
+
+    const view = await render(<DiscoveryScreen />);
+    await waitFor(() => {
+      expect(screen.getByText('Buka Express Yaba')).toBeTruthy();
+    });
+
+    await fireEvent.press(screen.getByLabelText('Sort by Nearest'));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Location permission denied/i)).toBeTruthy();
+    });
+
+    // Top Rated remains selected and other sorts stay usable
+    expect(screen.getByLabelText('Sort by Top Rated').props.accessibilityState?.selected).toBe(true);
+    await fireEvent.press(screen.getByLabelText('Sort by Fastest'));
+    await waitFor(() => {
+      expect(screen.queryByText(/Location permission denied/i)).toBeNull();
+      expect(screen.getByLabelText('Sort by Fastest').props.accessibilityState?.selected).toBe(true);
+    });
+    await view.unmount();
+  });
+
+  it('requests location when tapping Nearest and renders distanceKm when returned', async () => {
+    mockedLocation.requestForegroundPermissionsAsync.mockResolvedValueOnce({
+      status: 'granted',
+    } as Location.LocationPermissionResponse);
+    mockedLocation.getCurrentPositionAsync.mockResolvedValueOnce({
+      coords: { latitude: 6.4474, longitude: 3.4723 },
+    } as Location.LocationObject);
+
+    mockedApi.fetchRestaurants
+      .mockResolvedValueOnce({
+        data: [sampleRestaurant],
+        pageInfo: { nextCursor: null, hasMore: false, limit: 12 },
+      })
+      .mockResolvedValueOnce({
+        data: [{ ...sampleRestaurant, id: 7, name: 'Lekki Grill Hub', distanceKm: 2.4 }],
+        pageInfo: { nextCursor: null, hasMore: false, limit: 12 },
+      });
+
+    const view = await render(<DiscoveryScreen />);
+    await waitFor(() => {
+      expect(screen.getByText('Buka Express Yaba')).toBeTruthy();
+    });
+
+    await fireEvent.press(screen.getByLabelText('Sort by Nearest'));
+
+    await waitFor(() => {
+      expect(screen.getByText('Lekki Grill Hub')).toBeTruthy();
+      expect(screen.getByText(/2\.4 km/)).toBeTruthy();
+    });
+    expect(mockedApi.fetchRestaurants).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        sort: 'distance',
+        lat: 6.4474,
+        lng: 3.4723,
+      }),
+      expect.anything(),
+    );
     await view.unmount();
   });
 });

@@ -73,6 +73,11 @@ export function seedDatabase(db: SqliteDatabase, options: SeedOptions): SeedSumm
     `INSERT INTO reviews (restaurant_id, user_id, rating, comment, created_at)
      VALUES (?, ?, ?, ?, ?)`,
   );
+  const backfillCoordinates = db.prepare(
+    `UPDATE restaurants
+     SET latitude = ?, longitude = ?
+     WHERE id = ? AND (latitude IS NULL OR longitude IS NULL)`,
+  );
   const updateRestaurantAggregates = db.prepare(
     `UPDATE restaurants
      SET
@@ -107,6 +112,9 @@ export function seedDatabase(db: SqliteDatabase, options: SeedOptions): SeedSumm
     for (const rest of SEED_RESTAURANTS) {
       const existing = selectRestaurantId.get(rest.name) as { id: number } | undefined;
       if (existing) {
+        if (rest.latitude !== null && rest.longitude !== null) {
+          backfillCoordinates.run(rest.latitude, rest.longitude, existing.id);
+        }
         updateRestaurantAggregates.run(existing.id, existing.id, existing.id);
         continue;
       }

@@ -21,7 +21,7 @@ const PRICE_TIERS: PriceTierOption[] = [
   { tier: 4, label: '₦8,000+', shortLabel: '₦₦₦₦' },
 ];
 
-function extractSortValue(item: RestaurantSummary, sort: RestaurantSort): number {
+function extractSortValue(item: RestaurantSummary, sort: RestaurantSort): number | null {
   switch (sort) {
     case 'rating':
       return item.rating;
@@ -29,6 +29,8 @@ function extractSortValue(item: RestaurantSummary, sort: RestaurantSort): number
       return item.deliveryTimeMinutes;
     case 'price':
       return item.priceTier;
+    case 'distance':
+      return item.distanceKm ?? null;
   }
 }
 

@@ -1,6 +1,7 @@
 import type { SqliteDatabase } from '../db/connection';
 import type { FilterOption, RestaurantDetail, RestaurantSummary } from '../types/api';
 import { escapeLikePattern, type RestaurantCursorPayload } from '../utils/cursor';
+import { haversineDistanceKm } from '../utils/geo';
 import type { RestaurantListQuery, RestaurantSort } from '../validators/restaurants.schema';
 
 interface RestaurantRow {
@@ -15,11 +16,11 @@ interface RestaurantRow {
   is_open_now: number;
   neighborhood: string;
   city: string;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 interface RestaurantDetailRow extends RestaurantRow {
-  latitude: number | null;
-  longitude: number | null;
   created_at: string;
 }
 
@@ -28,8 +29,8 @@ interface RestaurantTagRow {
   name: string;
 }
 
-// Strict allowlist mapping sort keys to SQL column expressions (never interpolate user input)
-const SORT_COLUMN_MAP: Record<RestaurantSort, string> = {
+// Strict allowlist mapping SQL sort keys to column expressions (never interpolate user input)
+const SORT_COLUMN_MAP: Record<Exclude<RestaurantSort, 'distance'>, string> = {
   rating: 'r.rating',
   deliveryTime: 'r.delivery_time_minutes',
   price: 'r.price_tier',
@@ -52,8 +53,9 @@ export function mapRestaurantSummaryRow(
   row: RestaurantRow,
   cuisines: string[],
   dietaryOptions: string[],
+  distanceKm?: number | null,
 ): RestaurantSummary {
-  return {
+  const base: RestaurantSummary = {
     id: row.id,
     name: row.name,
     shortDescription: row.short_description,
@@ -68,6 +70,23 @@ export function mapRestaurantSummaryRow(
     neighborhood: row.neighborhood,
     city: row.city,
   };
+  if (distanceKm !== undefined) {
+    base.distanceKm = distanceKm;
+  }
+  return base;
+}
+
+function computeDistance(
+  row: { latitude: number | null; longitude: number | null },
+  query: Pick<RestaurantListQuery, 'lat' | 'lng'>,
+): number | null | undefined {
+  if (query.lat === undefined || query.lng === undefined) {
+    return undefined;
+  }
+  if (row.latitude === null || row.longitude === null) {
+    return null;
+  }
+  return haversineDistanceKm(query.lat, query.lng, row.latitude, row.longitude);
 }
 
 export class RestaurantsRepository {
@@ -150,37 +169,103 @@ export class RestaurantsRepository {
       params.push(query.openNow ? 1 : 0);
     }
 
-    const sortColumn = SORT_COLUMN_MAP[query.sort];
-    const sortDirection = query.order === 'asc' ? 'ASC' : 'DESC';
+    let rows: RestaurantRow[];
+    let distancesById: Map<number, number | null> | null = null;
 
-    if (cursor) {
-      const comparison = query.order === 'asc' ? '>' : '<';
-      whereClauses.push(`(${sortColumn} ${comparison} ? OR (${sortColumn} = ? AND r.id > ?))`);
-      params.push(cursor.value, cursor.value, cursor.id);
+    if (query.sort === 'distance') {
+      const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+      const candidates = this.db
+        .prepare(
+          `SELECT
+             r.id,
+             r.name,
+             r.short_description,
+             r.image_url,
+             r.price_tier,
+             r.rating,
+             r.review_count,
+             r.delivery_time_minutes,
+             r.is_open_now,
+             r.neighborhood,
+             r.city,
+             r.latitude,
+             r.longitude
+           FROM restaurants r
+           ${whereSql}`,
+        )
+        .all(...params) as RestaurantRow[];
+
+      const withDistance = candidates.map((row) => ({
+        row,
+        distance: computeDistance(row, query) ?? null,
+      }));
+
+      // Null coordinates always sort last on both asc and desc; tie-break by id ASC.
+      withDistance.sort((a, b) => {
+        if (a.distance === null && b.distance === null) {
+          return a.row.id - b.row.id;
+        }
+        if (a.distance === null) return 1;
+        if (b.distance === null) return -1;
+        if (a.distance !== b.distance) {
+          return query.order === 'asc' ? a.distance - b.distance : b.distance - a.distance;
+        }
+        return a.row.id - b.row.id;
+      });
+
+      const filtered = cursor
+        ? withDistance.filter(({ row, distance }) => {
+            if (cursor.value === null) {
+              return distance === null && row.id > cursor.id;
+            }
+            if (distance === null) {
+              return true;
+            }
+            if (distance === cursor.value) {
+              return row.id > cursor.id;
+            }
+            return query.order === 'asc' ? distance > cursor.value : distance < cursor.value;
+          })
+        : withDistance;
+
+      const sliced = filtered.slice(0, limitPlusOne);
+      distancesById = new Map(sliced.map((entry) => [entry.row.id, entry.distance]));
+      rows = sliced.map((entry) => entry.row);
+    } else {
+      const sortColumn = SORT_COLUMN_MAP[query.sort];
+      const sortDirection = query.order === 'asc' ? 'ASC' : 'DESC';
+
+      if (cursor) {
+        const comparison = query.order === 'asc' ? '>' : '<';
+        whereClauses.push(`(${sortColumn} ${comparison} ? OR (${sortColumn} = ? AND r.id > ?))`);
+        params.push(cursor.value as number, cursor.value as number, cursor.id);
+      }
+
+      const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+
+      rows = this.db
+        .prepare(
+          `SELECT
+             r.id,
+             r.name,
+             r.short_description,
+             r.image_url,
+             r.price_tier,
+             r.rating,
+             r.review_count,
+             r.delivery_time_minutes,
+             r.is_open_now,
+             r.neighborhood,
+             r.city,
+             r.latitude,
+             r.longitude
+           FROM restaurants r
+           ${whereSql}
+           ORDER BY ${sortColumn} ${sortDirection}, r.id ASC
+           LIMIT ?`,
+        )
+        .all(...params, limitPlusOne) as RestaurantRow[];
     }
-
-    const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
-
-    const rows = this.db
-      .prepare(
-        `SELECT
-           r.id,
-           r.name,
-           r.short_description,
-           r.image_url,
-           r.price_tier,
-           r.rating,
-           r.review_count,
-           r.delivery_time_minutes,
-           r.is_open_now,
-           r.neighborhood,
-           r.city
-         FROM restaurants r
-         ${whereSql}
-         ORDER BY ${sortColumn} ${sortDirection}, r.id ASC
-         LIMIT ?`,
-      )
-      .all(...params, limitPlusOne) as RestaurantRow[];
 
     if (rows.length === 0) {
       return [];
@@ -217,6 +302,7 @@ export class RestaurantsRepository {
         row,
         cuisinesById.get(row.id) ?? [],
         dietaryById.get(row.id) ?? [],
+        distancesById ? (distancesById.get(row.id) ?? null) : computeDistance(row, query),
       ),
     );
   }
