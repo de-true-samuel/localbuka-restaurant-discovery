@@ -81,4 +81,22 @@ describe('FR-2 & FR-10: health endpoint, requestId, and error envelope', () => {
       .set('Origin', 'https://evil.example.com');
     expect(blocked.headers['access-control-allow-origin']).toBeUndefined();
   });
+
+  it('returns friendly JSON welcome payload on GET / pointing to key API endpoints', async () => {
+    const app = createApp({ db: handle.db, corsOrigins: ['http://localhost:8081'] });
+
+    const res = await request(app).get('/');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      name: 'LocalBuka Restaurant Discovery API',
+      status: 'ok',
+      version: 'v1',
+      endpoints: {
+        health: '/api/v1/health',
+        filters: '/api/v1/filters',
+        restaurants: '/api/v1/restaurants',
+      },
+    });
+  });
 });

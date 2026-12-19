@@ -66,6 +66,19 @@ export function createApp({
   );
   app.use(express.json({ limit: '100kb' }));
 
+  app.get('/', (_req, res) => {
+    res.status(200).json({
+      name: 'LocalBuka Restaurant Discovery API',
+      status: 'ok',
+      version: 'v1',
+      endpoints: {
+        health: '/api/v1/health',
+        filters: '/api/v1/filters',
+        restaurants: '/api/v1/restaurants',
+      },
+    });
+  });
+
   app.use('/api/v1/health', createHealthRouter(db));
   app.use('/api/v1/filters', createFiltersRouter(db, rateLimiters.readLimiter));
   app.use(
