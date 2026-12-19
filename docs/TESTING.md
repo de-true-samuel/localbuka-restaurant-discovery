@@ -28,12 +28,13 @@
 | `restaurants.test.ts` | `FR-5` | Strict boolean validation (`?openNow=maybe`, `?openNow=1`) | `400 VALIDATION_ERROR` (never coerced via `Boolean()`) |
 | `restaurants.test.ts` | `FR-5` | `?openNow=false` | Returns only closed restaurants (`isOpenNow: false`) |
 | `restaurants.test.ts` | `FR-5`, `FR-10` | Invalid `priceTier=5`, `minRating=6`, `minRating=""`, `limit=999`, `q` > 100 chars | `400 VALIDATION_ERROR` with `fieldErrors` |
-| `restaurants.test.ts` | `FR-6` | Sorting by `rating` (desc), `deliveryTime` (asc), `price` (asc) | Ordered strictly per comparator |
+| `restaurants.test.ts` | `FR-5` | Canonical `filterHash` (`?cuisine=jollof,swallow` vs `?cuisine=swallow,jollof`) | Produces identical hash; cursor works across reordered query params |
+| `restaurants.test.ts` | `FR-6` | Sorting by `rating` (desc & asc), `deliveryTime` (asc & desc), `price` (asc & desc) | Ordered strictly per comparator; `rating ASC` places `0.0` unreviewed restaurants first |
 | `restaurants.test.ts` | `FR-6` | **Cursor pagination across tied values** (`limit=5`) | Traverse all pages: zero duplicates, zero skipped rows, final `nextCursor === null` & `hasMore === false` |
 | `restaurants.test.ts` | `FR-6` | Malformed / tampered cursor or reused with different `sort`/`filter` | `400 INVALID_CURSOR` |
 | `restaurants.test.ts` | `FR-7` | `GET /api/v1/restaurants/999999` & `/abc` | `404 RESTAURANT_NOT_FOUND` and `400 VALIDATION_ERROR` |
 | `restaurants.test.ts` | `FR-10` | Unknown route & malformed JSON body | `404 NOT_FOUND` & `400 INVALID_JSON` |
-| `auth.test.ts` | `FR-8`, `NFR-1` | `POST /api/v1/auth/signup` valid payload | `201`, `{ token, user }`, DB `password_hash !== plaintext`, `password_hash` omitted from JSON |
+| `auth.test.ts` | `FR-8`, `NFR-1` | `POST /api/v1/auth/signup` valid payload (`displayName` trimmed before length check) | `201`, `{ token, user }`, DB `password_hash !== plaintext`, `password_hash` omitted from JSON; `" A "` rejected with `400` |
 | `auth.test.ts` | `FR-8` | Duplicate email (different casing) | `409 EMAIL_ALREADY_EXISTS` |
 | `auth.test.ts` | `FR-8` | Password > 72 characters | `400 VALIDATION_ERROR` |
 | `auth.test.ts` | `FR-8` | `POST /api/v1/auth/login` valid vs wrong password vs unknown email | `200` on valid; identical generic `401 INVALID_CREDENTIALS` on both failures |
@@ -44,7 +45,7 @@
 | `reviews.test.ts` | `FR-9` | Invalid `rating` (`0`, `6`, `3.5`, missing) or blank/whitespace/`>1000` `comment` | `400 VALIDATION_ERROR` with `fieldErrors` |
 | `reviews.test.ts` | `FR-9` | Valid review on nonexistent restaurant (`999999`) | `404 RESTAURANT_NOT_FOUND` |
 | `reviews.test.ts` | `FR-9` | Valid review submission | `201`, persisted, `restaurants.rating` & `restaurants.review_count` updated atomically |
-| `reviews.test.ts` | `FR-7` | `GET /restaurants/:id/reviews` | Newest-first list; never leaks `email` or `passwordHash` |
+| `reviews.test.ts` | `FR-7` | `GET /restaurants/:id/reviews` (including cursor pagination & invalid cursor) | Newest-first list; malformed cursor returns `400 INVALID_CURSOR`; never leaks `email` or `passwordHash` |
 
 ---
 
@@ -56,6 +57,7 @@
 | `DiscoveryScreen.test.tsx` | `FR-12` | Initial loading state | Renders `LoadingView` while request is pending |
 | `DiscoveryScreen.test.tsx` | `FR-12` | Empty results (`data: []`) | Renders `EmptyView`; tapping `Clear All Filters` resets query/filters and re-fetches |
 | `DiscoveryScreen.test.tsx` | `FR-12`, `NFR-6` | Network / API unreachable error | Renders `ErrorView`; tapping `Retry` triggers a fresh fetch |
+| `DiscoveryScreen.test.tsx` | `FR-12` | Unknown `asset://` image key fallback | Resolves safely to bundled `default.png` fallback without crashing |
 | `ReviewForm.test.tsx` | `FR-14` | Submit with missing rating or whitespace-only comment | Inline validation error displayed; API is NOT called |
 | `ReviewForm.test.tsx` | `FR-14` | Backend returns `401 TOKEN_EXPIRED` | Calls `onUnauthorized` / opens auth flow while **preserving draft comment & rating** |
 

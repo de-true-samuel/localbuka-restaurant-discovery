@@ -87,7 +87,7 @@ Defining what we will **not** build is just as important as defining what we wil
 - **A-3:** English-only UI and copy for MVP.
 - **A-4:** Static `is_open_now` boolean values in seed data are acceptable for predictable testing and demos across time zones (documented trade-off in [ADR-007](decisions/ADR-007-static-open-now-and-image-fallback.md)).
 - **A-5:** Multiple reviews per user per restaurant are permitted in MVP to simplify repeated demo submissions (documented trade-off in [ADR-004](decisions/ADR-004-transactional-rating-aggregates-and-multi-review.md)).
-- **A-6:** Local fallback image assets bundled in `frontend/assets/` will handle offline or failing external placeholder URLs cleanly.
+- **A-6:** 100% locally bundled category image assets in `frontend/assets/` (7 core cuisines + 1 generic fallback) eliminate third-party image uptime risk and ensure crisp rendering offline and during recordings.
 
 ---
 
@@ -95,13 +95,13 @@ Defining what we will **not** build is just as important as defining what we wil
 
 Do not silently guess answers to open questions below — resolve them before implementing the affected task.
 
-| ID | Question | Owner | Affects | Status |
-| --- | --- | --- | --- | --- |
-| **OQ-1** | Which frontend runtime target will be used for development and the final demo: Android Emulator, iOS Simulator, physical phone (Expo Go), or Expo Web fallback (`maxWidth: 480`)? | Project owner | `T-03`, `T-20`, `README.md` | Open |
-| **OQ-2** | Should restaurant images use deterministic remote placeholder URLs (e.g., `placehold.co`) with local fallback assets on `onError`, or 100% locally bundled category images for guaranteed offline visuals? | Project owner | `T-05`, `T-13` | Open |
-| **OQ-3** | Will the demo deliverable be a 2–3 minute screen recording (Loom/Drive/unlisted YouTube) or 3–4 embedded screenshots in `docs/screenshots/`, or both? | Project owner | `T-21`, `README.md` | Open |
-| **OQ-4** | Should `GET /api/v1/restaurants` also support an optional `city` or `neighborhood` filter in MVP, or strictly keep the 5 specified filter categories (`cuisine`, `priceTier`, `minRating`, `dietary`, `openNow`)? | Project owner | `SPEC.md`, `T-06` | Open (default: keep 5 specified filters only) |
-| **OQ-5** | Should a single user be allowed to leave multiple reviews on the same restaurant (current MVP default per ADR-004) or be limited to one review per restaurant? | Project owner | `T-16`, `ADR-004` | Open (default: multiple allowed) |
-| **OQ-6** | What concrete p95 latency target (if any) should be verified locally during testing (e.g., `< 200ms` for seeded 55-row queries)? | Project owner | `SPEC.md` `NFR-6` | Open |
-| **OQ-7** | Should the repository include an optional `docs/postman_collection.json` alongside `README.md` `curl` examples? | Project owner | `T-21` | Open (default: `curl` first, Postman optional) |
-| **OQ-8** | What exact credentials should be documented in `README.md` for the seeded local-dev demo account (e.g., a clearly fictional `@localbuka.dev` email)? | Project owner | `T-05`, `README.md` | Open |
+| ID | Question | Owner | Affects | Status | Decision |
+| --- | --- | --- | --- | --- | --- |
+| **OQ-1** | Which frontend runtime target will be used for development and the final demo? | Project owner | `T-04`, `T-20`, `README.md` | **Resolved (2026-12-19)** | **Physical Phone + Expo Go** (`http://<HOST_LAN_IP>:4000/api/v1`, same Wi-Fi, allow TCP `4000` through firewall) |
+| **OQ-2** | Should restaurant images use remote placeholder URLs or locally bundled assets? | Project owner | `T-05a`, `T-07`, `T-17` | **Resolved (2026-12-19)** | **100% locally bundled category images**: 1 clean asset per core cuisine (`Nigerian`, `Suya and Grill`, `Swallow`, `Pepper Soup`, `Jollof`, `Continental`, `Desserts`) + 1 generic fallback (`8` total) |
+| **OQ-3** | Will the demo deliverable be a screen recording, screenshots, or both? | Project owner | `T-21`, `README.md` | **Resolved (2026-12-19)** | **Both:** 4–6 crisp screenshots embedded directly in `README.md` (Discovery, Active Filter Chips, Empty/Error Retry, Detail + Reviews, Submit Review/Auth) plus a link to a 2–3 min Loom/unlisted screen recording right below them |
+| **OQ-4** | Should `GET /api/v1/restaurants` also support an optional `city` or `neighborhood` filter in MVP, or strictly keep the 5 specified filter categories (`cuisine`, `priceTier`, `minRating`, `dietary`, `openNow`)? | Project owner | `SPEC.md`, `T-08` | Open | Default: keep 5 specified filters only |
+| **OQ-5** | Should a single user be allowed to leave multiple reviews on the same restaurant or be limited to one review per restaurant? | Project owner | `T-15`, `ADR-004` | Open | Default: multiple allowed per `ADR-004` |
+| **OQ-6** | What concrete p95 latency target (if any) should be verified locally during testing (e.g., `< 200ms` for seeded 55-row queries)? | Project owner | `SPEC.md` `NFR-7` | Open | Pending target number |
+| **OQ-7** | Should the repository include an optional `docs/postman_collection.json` alongside `README.md` `curl` examples? | Project owner | `T-21` | Open | Default: `curl` first, Postman optional |
+| **OQ-8** | What exact credentials should be used for the seeded local-dev demo account? | Project owner | `T-05b`, `README.md` | **Resolved (2026-12-19)** | **`demo@localbuka.test`** with a non-sensitive local-only password injected via `DEMO_USER_PASSWORD` in `.env` (documented explicitly as a seeded local test fixture in `README.md` only; never reuse any real password) |

@@ -19,7 +19,11 @@
   - `docs/decisions/README.md` + `ADR-001` through `ADR-008`
 
 ## In Progress
-- None — awaiting sign-off on Open Questions (`OQ-1`–`OQ-8` in `docs/PROBLEM.md` §6) before starting application code (`T-01`).
+- None — ready to start Milestone 1 (`T-01`).
+
+## Environment Verified
+- Node.js `v24.13.1`, npm `11.10.0`.
+- Primary frontend target: **Physical Phone + Expo Go** (`OQ-1`).
 
 ## Decisions Made
 - Tech stack: TypeScript (`strict: true`), Node.js/Express, SQLite (`better-sqlite3`), Zod, `bcryptjs` + `jsonwebtoken` (`HS256`), React Native (Expo managed workflow) + React Navigation (`ADR-001`, `ADR-002`, `ADR-005`).
@@ -30,14 +34,14 @@
 - Escaped `LIKE` wildcards across 3 fields + strict `"true"`/`"false"` boolean parsing (`ADR-008`).
 
 ## Known Issues / Open Questions
-- `OQ-1` through `OQ-8` in `docs/PROBLEM.md` §6 are open (most importantly runtime target `OQ-1`, image strategy `OQ-2`, demo artifact format `OQ-3`, and demo account email `OQ-8`).
+- Resolved (`2026-12-19`): `OQ-1` (Physical Phone + Expo Go), `OQ-2` (8 locally bundled category assets), `OQ-3` (4–6 embedded screenshots + 2–3 min video link), `OQ-8` (`demo@localbuka.test` + `DEMO_USER_PASSWORD` in `.env`).
+- Still open (non-blocking defaults documented in `docs/PROBLEM.md` §6): `OQ-4`, `OQ-5`, `OQ-6`, `OQ-7`.
 - `docs/REFLECTION.md` Q5 and Q6 require real human-authored entries after implementation.
 - No `package.json` files or application code exist yet.
 
 ## Next Steps
-1. Resolve key open questions (`OQ-1`, `OQ-2`, `OQ-3`, `OQ-8`) in `docs/PROBLEM.md`.
-2. Start Milestone 1 (Walking Skeleton): execute `T-01` (Backend package & config scaffold), then `T-02`, then `T-03`.
-3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
+1. Start Milestone 1 (Walking Skeleton): execute `T-01` (Backend package & config scaffold), then `T-02` (SQLite schema/migrate), `T-03` (Express + real DB `/health`), `T-04` (Expo Go scaffold + `apiClient`).
+2. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 
 ## Gotchas
 - On Android Emulator, `localhost` points to the emulator itself — use `http://10.0.2.2:4000/api/v1`.

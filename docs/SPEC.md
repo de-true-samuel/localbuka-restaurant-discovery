@@ -55,7 +55,8 @@ The system initializes a normalized SQLite schema and seeds 55 realistic Nigeria
     - And deliberate ties exist across `rating`, `delivery_time_minutes`, and `price_tier`
     - And >= 3 restaurants have `0` reviews (`rating = 0.0`, `review_count = 0`)
     - And >= 3 restaurants contain unique searchable keywords **only** in `short_description`
-    - And 3 reviewer accounts exist with `bcryptjs`-hashed passwords (never plaintext)
+    - And 3 reviewer accounts exist with `bcryptjs`-hashed passwords (never plaintext), including the local-dev demo account `demo@localbuka.test` seeded from `DEMO_USER_PASSWORD` in `.env`
+    - And `restaurants.image_url` stores deterministic `asset://<slug>` category keys matching the 7 core cuisines (or `asset://default`)
   - **Scenario: Idempotent re-run**
     - Given migration and seed have already completed once
     - When `npm run migrate && npm run seed` runs a second time
@@ -101,6 +102,7 @@ Users can search across restaurant name, cuisine name, and short description.
     - Given restaurants exist matching query `q` in `name`, in `cuisine` name, or **only** in `short_description`
     - When `GET /api/v1/restaurants?q=<term>` is requested
     - Then all matching restaurants are returned (deduplicated even if a restaurant has multiple cuisines)
+    - And `neighborhood` / `city` are **not** scanned by `q` in MVP
   - **Scenario: SQL wildcard characters**
     - Given a query contains `%`, `_`, or `\`
     - When `GET /api/v1/restaurants?q=%` is requested
@@ -138,6 +140,10 @@ Users can combine multiple filter categories accurately.
     - When requested
     - Then it returns `400 VALIDATION_ERROR` (never coerced via `Boolean("false")`)
     - And `?openNow=false` returns **only** closed restaurants (`isOpenNow: false`)
+  - **Scenario: Canonical filter hash invariance**
+    - Given `?cuisine=jollof,swallow` and `?cuisine=swallow,jollof` (or different casing/whitespace)
+    - When computing `filterHash` for cursor validation
+    - Then both requests canonicalize filter arrays (trimmed, lowercased, deduplicated, sorted) and produce the **same** `filterHash`
   - **Scenario: Invalid numeric bounds**
     - Given `priceTier=5`, `priceTier=abc`, `minRating=6`, `minRating=-1`, or `minRating=""`
     - When requested
@@ -153,6 +159,8 @@ Users browse results sorted reliably and paginated via opaque keyset cursors wit
     - `sort=rating` (default) defaults to `order=desc`
     - `sort=deliveryTime` defaults to `order=asc`
     - `sort=price` defaults to `order=asc`
+    - Explicit overrides (`rating&order=asc`, `deliveryTime&order=desc`, `price&order=desc`) are supported with `id ASC` tie-breaking in all 6 combinations
+    - When `sort=rating&order=asc`, unreviewed `"New"` restaurants (`rating = 0.0`) appear first (ordered by `id ASC`)
     - Unknown `sort` or `order` values return `400 VALIDATION_ERROR`
   - **Scenario: Limit validation**
     - Default `limit` is `12`; valid integer range is `1..50`
@@ -182,8 +190,9 @@ Users view full restaurant metadata and newest-first paginated reviews without l
     - `GET /api/v1/restaurants/999999` returns `404 RESTAURANT_NOT_FOUND`
   - **Scenario: Paginated reviews**
     - Given restaurant `id` exists
-    - When `GET /api/v1/restaurants/:id/reviews?limit=20` is requested
+    - When `GET /api/v1/restaurants/:id/reviews?limit=20&cursor=...` is requested
     - Then it returns `200 OK` with reviews ordered `created_at DESC, id DESC` and `pageInfo`
+    - And review cursors encode `{ v: 1, createdAt, id }` as Base64URL; malformed or tampered cursors return `400 INVALID_CURSOR`
     - And every review's `author` contains **only** `{ id, displayName }` (never `email` or `passwordHash`)
   - **Scenario: Restaurant with zero reviews**
     - Given restaurant `id` exists with no reviews
@@ -197,10 +206,10 @@ Users can register accounts, log in, and restore sessions using hashed passwords
 
 - **Acceptance Criteria:**
   - **Scenario: Valid signup**
-    - Given `{ displayName: "Amina Bello" (2..60 chars), email: valid email, password: 8..72 chars }`
+    - Given `{ displayName: string (trimmed first, then 2..60 chars), email: valid email (trimmed & lowercased before validation), password: 8..72 chars }`
     - When `POST /api/v1/auth/signup` is called
     - Then it returns `201 Created` with `{ token, user: { id, displayName, email, createdAt } }`
-    - And email is trimmed and lowercased; `password_hash` is stored via `bcryptjs` (cost 10) and omitted from JSON
+    - And `password_hash` is stored via `bcryptjs` (cost 10) and omitted from JSON
   - **Scenario: Duplicate email (case-insensitive)**
     - Given `amina@example.com` already exists
     - When signing up with `AMINA@example.com`
@@ -228,6 +237,7 @@ Authenticated users submit reviews whose author identity comes solely from the v
     - Given a valid JWT and `{ rating: 5, comment: "Great smoky jollof!" }`
     - When `POST /api/v1/restaurants/:id/reviews` is called
     - Then inside a **single SQLite transaction**, the review is inserted and `restaurants.review_count` and `restaurants.rating` (rounded to 1 decimal) are recomputed from `reviews`
+    - And concurrent review submissions within the API process serialize cleanly via `better-sqlite3` synchronous transactions in WAL mode
     - And it returns `201 Created` with `{ review, restaurantSummary: { id, rating, reviewCount } }`
   - **Scenario: Identity spoofing attempt**
     - Given the request body includes `userId: 1`, `author: { id: 1 }`, or `createdAt`
@@ -274,7 +284,7 @@ Users scroll seamlessly and recover cleanly from empty or failing network states
   - Uses virtualized `FlatList` with `keyExtractor`, `onEndReachedThreshold={0.4}`, `RefreshControl`, `ListEmptyComponent`, and `ListFooterComponent`.
   - Appended pages are deduplicated by `id` and guarded by an in-flight ref lock (`isFetchingNextRef`).
   - Restaurants with `reviewCount === 0` display `"New"` instead of `0.0`.
-  - Card/hero images attach `onError` to fall back gracefully to a bundled local asset (never blank boxes).
+  - Restaurant images map `asset://<slug>` keys to the 8 locally bundled assets in `frontend/assets/` (7 core cuisines + 1 generic fallback); unknown keys or `onError` events fall back cleanly to the bundled default asset (never blank boxes).
   - **Initial loading:** shows centered `LoadingView`.
   - **Empty results:** shows `EmptyView` with working `Clear All Filters` button.
   - **Initial API failure / 10s timeout:** shows `ErrorView` with working `Retry` button.
@@ -328,8 +338,8 @@ Users sign up, log in, log out, and restore sessions cleanly.
 | **NFR-5** | Type Safety | TypeScript `strict: true` compiles with zero errors (`tsc --noEmit`) in both `backend/` and `frontend/` | Typecheck command |
 | **NFR-6** | Reliability | Client `apiClient` enforces a **10-second** `AbortController` timeout on all requests; stale discovery requests are aborted; zero swallowed `catch {}` blocks | Code review + unreachable API test |
 | **NFR-7** | Performance | Indexed cursor queries avoid `OFFSET` scans and redundant `COUNT(*)` via `limit + 1` fetch; `FlatList` + `React.memo` on `RestaurantCard` *(exact p95 latency target open in OQ-6)* | Query plan / schema indexes + review |
-| **NFR-8** | Accessibility | Baseline `accessibilityLabel` and `accessibilityRole` on interactive controls, `KeyboardAvoidingView` on forms, touch targets >= 44pt | Component review + manual check |
-| **NFR-9** | Compatibility | Documented networking matrix for iOS Simulator, Android Emulator (`10.0.2.2`), physical Expo Go (LAN IP), and Web fallback (`maxWidth: 480`) | [README.md](../README.md) + manual verification |
+| **NFR-8** | Accessibility | Baseline `accessibilityLabel` and `accessibilityRole` on interactive controls, `KeyboardAvoidingView` on forms, touch targets >= 44pt, text contrast >= `4.5:1` (normal text) / `3:1` (large text) | Component review + manual check |
+| **NFR-9** | Compatibility | Verified on **Physical Phone + Expo Go** (`http://<HOST_LAN_IP>:4000/api/v1`), with documented networking matrix for simulators and web fallback (`maxWidth: 480`) | [README.md](../README.md) + manual verification |
 | **NFR-10** | Portability | All timestamps stored and returned in UTC ISO-8601 (`strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`); standard SQL schema portable to PostgreSQL | Schema inspection |
 
 ---

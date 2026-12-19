@@ -162,6 +162,8 @@ DATABASE_URL=./data/localbuka.sqlite
 JWT_SECRET=replace-with-at-least-32-random-characters
 JWT_EXPIRES_IN=24h
 CORS_ORIGIN=http://localhost:8081,http://localhost:19006,http://localhost:3000
+DEMO_USER_EMAIL=demo@localbuka.test
+DEMO_USER_PASSWORD=replace-with-local-demo-password
 ```
 
 Startup validation (`backend/src/config/env.ts` via Zod — fails fast with clear message):
@@ -170,6 +172,8 @@ Startup validation (`backend/src/config/env.ts` via Zod — fails fast with clea
 - `JWT_SECRET`: required string, minimum **32 characters** in `development` and `production`; never fall back to a hardcoded secret in non-test environments.
 - `JWT_EXPIRES_IN`: valid duration string (e.g., `24h`, `12h`), default `24h`.
 - `CORS_ORIGIN`: comma-separated allowlist parsed into `string[]`. Never use `*` with credentials in production.
+- `DEMO_USER_EMAIL`: defaults to `demo@localbuka.test` (local-dev seed fixture only).
+- `DEMO_USER_PASSWORD`: required only when running `npm run seed` (minimum 8 chars; never hardcoded in source or committed `.env`).
 
 **`frontend/.env.example`**
 ```dotenv
@@ -182,7 +186,7 @@ EXPO_PUBLIC_API_URL=http://localhost:4000/api/v1
 | --- | --- | --- |
 | **iOS Simulator (macOS)** | `http://localhost:4000/api/v1` | Shares host loopback interface |
 | **Android Emulator** | `http://10.0.2.2:4000/api/v1` | `localhost` inside Android refers to the emulator itself |
-| **Physical Phone (Expo Go)** | `http://<HOST_LAN_IP>:4000/api/v1` | Same Wi-Fi network; allow TCP `4000` through firewall |
+| **Physical Phone (Expo Go) — Primary Target (`OQ-1`)** | `http://<HOST_LAN_IP>:4000/api/v1` | Same Wi-Fi network; allow TCP `4000` through Windows Firewall |
 | **Web Fallback (Desktop Browser)** | `http://localhost:4000/api/v1` | Backend `CORS_ORIGIN` must include the Expo web origin |
 
 ---
@@ -357,7 +361,8 @@ Restaurants with `review_count = 0` store `rating = 0.0` and render `"New"` in t
   - Deliberate ties across `rating` (6+ at `4.5`), `delivery_time_minutes` (6+ at `30`), and `price_tier`.
   - >= 3 restaurants with `0` reviews (`rating = 0.0`, `review_count = 0`).
   - >= 3 restaurants with unique searchable keywords **only inside `short_description`** (e.g., `"smoky firewood"`, `"palm wine"`, `"charcoal suya"`).
-- **Reviewer Accounts (Local Dev Only):** Seed 3 fictional reviewer accounts hashed with `bcryptjs` (cost 10) to author initial reviews. Document one demo login in `README.md` clearly labeled *local development only*.
+- **Image Assets (`OQ-2`):** 100% locally bundled category images in `frontend/assets/` (`8` files total): `nigerian.png`, `suya-and-grill.png`, `swallow.png`, `pepper-soup.png`, `jollof.png`, `continental.png`, `desserts.png`, and `default.png` (generic fallback). Store deterministic `asset://<slug>` keys in `restaurants.image_url` (e.g., `asset://jollof`) so the DB/API remains CDN-ready later; map keys client-side via `resolveRestaurantImage(imageUrl)` in `frontend/src/utils/images.ts` with `default.png` fallback on unknown key or `onError`.
+- **Reviewer Accounts (Local Dev Only, `OQ-8`):** Seed 3 fictional reviewer accounts hashed with `bcryptjs` (cost 10) to author initial reviews. One account uses `DEMO_USER_EMAIL` (`demo@localbuka.test`) and `DEMO_USER_PASSWORD` from `.env` (never reuse a real password). Document it in `README.md` strictly as a *local test fixture*.
 
 ---
 
@@ -417,11 +422,31 @@ Restaurants with `review_count = 0` store `rating = 0.0` and render `"New"` in t
 ```json
 { "v": 1, "sort": "rating", "order": "desc", "value": 4.5, "id": 14, "filterHash": "a1b2c3d4" }
 ```
-- Always tie-break by `id ASC`.
+- Always tie-break by `id ASC` across all 6 sort/order combinations:
   - `rating DESC`: `WHERE (r.rating < :val) OR (r.rating = :val AND r.id > :id) ORDER BY r.rating DESC, r.id ASC LIMIT :limitPlusOne`
+  - `rating ASC`: `WHERE (r.rating > :val) OR (r.rating = :val AND r.id > :id) ORDER BY r.rating ASC, r.id ASC LIMIT :limitPlusOne` *(unreviewed `0.0` restaurants appear first)*
   - `deliveryTime ASC`: `WHERE (r.delivery_time_minutes > :val) OR (r.delivery_time_minutes = :val AND r.id > :id) ORDER BY r.delivery_time_minutes ASC, r.id ASC LIMIT :limitPlusOne`
+  - `deliveryTime DESC`: `WHERE (r.delivery_time_minutes < :val) OR (r.delivery_time_minutes = :val AND r.id > :id) ORDER BY r.delivery_time_minutes DESC, r.id ASC LIMIT :limitPlusOne`
   - `price ASC`: `WHERE (r.price_tier > :val) OR (r.price_tier = :val AND r.id > :id) ORDER BY r.price_tier ASC, r.id ASC LIMIT :limitPlusOne`
+  - `price DESC`: `WHERE (r.price_tier < :val) OR (r.price_tier = :val AND r.id > :id) ORDER BY r.price_tier DESC, r.id ASC LIMIT :limitPlusOne`
 - Fetch `limit + 1` rows: if `rows.length > limit`, `hasMore = true`, slice to `limit`, encode `nextCursor` from the last returned item (avoids `COUNT(*)`).
+
+#### 5.4.1 Concrete Input / Output Normalization Examples
+
+| Raw Input | Normalized Output / Error |
+| --- | --- |
+| `q="  firewood  "` | `"firewood"` → `LIKE '%firewood%' ESCAPE '\'` |
+| `q="   "` | `undefined` (no search filter applied) |
+| `q="50%_off\\deal"` | Escaped pattern `"%50\\%\\_off\\\\deal%"` with `ESCAPE '\'` |
+| `q="a".repeat(101)` | `400 VALIDATION_ERROR` (`fieldErrors.q`) |
+| `?cuisine=swallow,jollof` vs `?cuisine=jollof&cuisine=swallow` | Canonicalized `["jollof", "swallow"]` → identical `filterHash` |
+| `?priceTier=2,1,2` | Canonicalized `[1, 2]` |
+| `?priceTier=5` or `?priceTier=1,abc` | `400 VALIDATION_ERROR` (`fieldErrors.priceTier`) |
+| `?openNow=false` | `openNow: false` (closed restaurants only) |
+| `?openNow=1` or `?openNow=maybe` or `?openNow=` | `400 VALIDATION_ERROR` (`fieldErrors.openNow`) |
+| `?minRating=""` or `?minRating=5.5` | `400 VALIDATION_ERROR` (`fieldErrors.minRating`) |
+| `displayName="  Amina Bello  "` | Trimmed `"Amina Bello"` (length 11 → valid) |
+| `displayName=" A "` | Trimmed `"A"` (length 1 → `400 VALIDATION_ERROR`) |
 
 **200 OK Response:**
 ```json
@@ -431,7 +456,7 @@ Restaurants with `review_count = 0` store `rating = 0.0` and render `"New"` in t
       "id": 12,
       "name": "Buka Express Yaba",
       "shortDescription": "Smoky firewood jollof, peppered turkey, and rich egusi served hot.",
-      "imageUrl": "https://placehold.co/600x400/E65100/FFFFFF/png?text=Buka+Express",
+      "imageUrl": "asset://jollof",
       "cuisines": ["Nigerian", "Jollof", "Swallow"],
       "priceTier": 2,
       "rating": 4.6,
@@ -457,7 +482,10 @@ Restaurants with `review_count = 0` store `rating = 0.0` and render `"New"` in t
 - `404 RESTAURANT_NOT_FOUND` if missing.
 
 ### 5.6 `GET /api/v1/restaurants/:id/reviews`
-- Supports `?limit=20&cursor=...` ordered `created_at DESC, id DESC`.
+- Supports `?limit=20&cursor=...` (`limit` integer `1..50`, default `20`), ordered `created_at DESC, id DESC`.
+- **Reviews cursor payload (Base64URL JSON):** `{ "v": 1, "createdAt": "2026-12-18T19:12:00.000Z", "id": 101 }`.
+- **Keyset SQL:** `WHERE rv.restaurant_id = :restaurantId AND ((rv.created_at < :createdAt) OR (rv.created_at = :createdAt AND rv.id < :id)) ORDER BY rv.created_at DESC, rv.id DESC LIMIT :limitPlusOne`.
+- Malformed or tampered cursor returns `400 INVALID_CURSOR`.
 - `404 RESTAURANT_NOT_FOUND` if restaurant doesn't exist.
 - Author projection strictly `{ id, displayName }` (never `email` or `passwordHash`).
 ```json

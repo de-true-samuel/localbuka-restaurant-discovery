@@ -11,12 +11,12 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 
 | Milestone | Theme | Tasks | Time Budget |
 | --- | --- | --- | --- |
-| **M1** | Walking Skeleton (repo, backend `/health`, frontend pings `/health`) | `T-01`–`T-03` | 0:00–0:45 |
-| **M2** | Data Layer & First Vertical Slice (schema, seed 55 restaurants, list API + Discovery list) | `T-04`–`T-07` | 0:45–2:15 |
-| **M3** | Full Discovery (filters metadata, search, combinable filters, sort, cursor pagination, UI controls) | `T-08`–`T-12` | 2:15–4:00 |
-| **M4** | Auth, Detail & Reviews (detail/reviews API, signup/login/me, AuthModal, ReviewForm + sync) | `T-13`–`T-18` | 4:00–5:45 |
-| **M5** | Automated Testing & Cross-Target Verification | `T-19`–`T-20` | 5:45–6:45 |
-| **M6** | Final Documentation, Demo & Cold-Clone Verification | `T-21`–`T-22` | 6:45–8:00 |
+| **M1** | Walking Skeleton (backend config, SQLite schema, Express `/health` w/ real DB ping, Expo Go app pings `/health`) | `T-01`–`T-04` | 0:00–0:45 |
+| **M2** | Data Layer & First Vertical Slice (seed 55 restaurants + 8 local assets, list API + Discovery list) | `T-05a`–`T-07` | 0:45–2:15 |
+| **M3** | Full Discovery (filters metadata, search, combinable filters, sort, cursor pagination, TDD tests, UI controls) | `T-08`–`T-12` | 2:15–4:00 |
+| **M4** | Auth, Detail & Reviews (detail/reviews API, signup/login/me, AuthModal, ReviewForm + sync + TDD tests) | `T-13`–`T-18` | 4:00–5:45 |
+| **M5** | Regression Sweep & Physical Phone (Expo Go) Verification | `T-19`–`T-20` | 5:45–6:45 |
+| **M6** | Final Documentation, Screenshots/Video & Cold-Clone Verification | `T-21`–`T-22` | 6:45–8:00 |
 
 ---
 
@@ -33,33 +33,46 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Acceptance:**
   - `tsc --noEmit` passes with `strict: true`.
   - Missing/short `JWT_SECRET` exits with a clear error message.
-  - Scripts exist: `dev`, `build`, `typecheck`, `test`, `migrate`, `seed`.
+  - Scripts exist: `dev`, `build`, `typecheck`, `test`, `migrate`, `seed` (optional lightweight `lint` / ESLint config recommended if time allows within the 6–8h budget).
 - **Out of scope:** DB schema, routes, frontend.
 - **How to verify:** `cd backend && npm run typecheck`
 
-#### `T-02`: Backend Express App, Middleware Pipeline & `/health`
-- **Implements:** `FR-2`, `FR-10`, `NFR-4`
+#### `T-02`: SQLite Connection, Canonical Schema & Migration Script
+- **Implements:** `FR-1`, `NFR-10`
 - **Depends on:** `T-01`
-- **Goal:** Build `app.ts` (exported for Supertest without `app.listen`), `server.ts`, middleware order (`requestId`, `helmet`, `cors`, `json 100kb`, routes, 404, global error handler), and `GET /api/v1/health`.
+- **Goal:** Add `better-sqlite3` singleton (`WAL`, `foreign_keys = ON`), `schema.sql`, `migrate.ts`, and `tests/helpers/testDb.ts` (isolated `:memory:`/temp DB helper).
+- **Files likely touched:** `backend/src/db/connection.ts`, `backend/src/db/schema.sql`, `backend/src/db/migrate.ts`, `backend/tests/helpers/testDb.ts`
+- **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §4.2.
+- **Acceptance:**
+  - `npm run migrate` succeeds twice idempotently.
+  - All 7 tables, `CHECK` constraints, foreign keys, and 8 indexes exist.
+  - `testDb.ts` spins up a clean isolated DB per test suite.
+- **Out of scope:** Seed data, Express routes.
+- **How to verify:** `cd backend && npm run migrate && npm run migrate`
+
+#### `T-03`: Backend Express App, Middleware Pipeline & Real `/health`
+- **Implements:** `FR-2`, `FR-10`, `NFR-4`
+- **Depends on:** `T-02`
+- **Goal:** Build `app.ts` (exported for Supertest without `app.listen`), `server.ts`, middleware order (`requestId`, `helmet`, `cors`, `json 100kb`, routes, 404, global error handler), and `GET /api/v1/health` wired directly to a real SQLite ping (zero temporary stubs).
 - **Files likely touched:** `backend/src/app.ts`, `backend/src/server.ts`, `backend/src/middleware/requestId.ts`, `backend/src/middleware/errorHandler.ts`, `backend/src/routes/health.routes.ts`, `backend/src/controllers/health.controller.ts`
 - **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §5.2 & §6.3.
 - **Acceptance:**
-  - `GET /api/v1/health` returns `200` (DB check stubbed until `T-04`, replaced cleanly in `T-04`).
+  - `GET /api/v1/health` returns `200` with `database: "connected"` (and `503` on DB failure).
   - Unknown route returns `404 { error: { code: "NOT_FOUND", ... } }`.
   - Malformed JSON returns `400 { error: { code: "INVALID_JSON", ... } }`.
 - **Out of scope:** Restaurant or auth routes.
 - **How to verify:** Start server and `curl http://localhost:4000/api/v1/health`.
 
-#### `T-03`: Frontend Expo Scaffold & `apiClient` Skeleton
+#### `T-04`: Frontend Expo Scaffold & `apiClient` Skeleton (Physical Phone + Expo Go)
 - **Implements:** `NFR-5`, `NFR-6`, `NFR-9`
-- **Depends on:** `T-02` (resolve `OQ-1` runtime target first)
-- **Goal:** Initialize Expo + TypeScript (`strict: true`) + React Navigation Native Stack + `apiClient` (10s `AbortController` timeout + typed `AppApiError`) + theme tokens + minimal Discovery shell that verifies connectivity to `/health`.
+- **Depends on:** `T-03`
+- **Goal:** Initialize Expo + TypeScript (`strict: true`) + React Navigation Native Stack + `apiClient` (10s `AbortController` timeout + typed `AppApiError`) + theme tokens + minimal Discovery shell verifying connectivity to `/health` from **Physical Phone + Expo Go** (`http://<HOST_LAN_IP>:4000/api/v1`, `OQ-1`).
 - **Files likely touched:** `frontend/package.json`, `frontend/package-lock.json`, `frontend/tsconfig.json`, `frontend/app.json`, `frontend/jest.config.js`, `frontend/App.tsx`, `frontend/src/config/env.ts`, `frontend/src/services/apiClient.ts`, `frontend/src/types/api.ts`, `frontend/src/theme/tokens.ts`, `frontend/src/navigation/RootNavigator.tsx`
 - **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §3.2 & §8.
 - **Acceptance:**
   - `tsc --noEmit` passes in `frontend/`.
   - `apiClient` parses `{ error: { code, message, fieldErrors } }` and aborts after 10s.
-  - App boots cleanly on the chosen target (`OQ-1`) and reaches `/api/v1/health`.
+  - App opens cleanly in Expo Go on physical phone and reaches `/api/v1/health` over host LAN IP.
 - **Out of scope:** Full Discovery UI, Auth, Detail screen.
 - **How to verify:** `cd frontend && npm run typecheck && npx expo start`
 
@@ -67,35 +80,32 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 
 ### Milestone 2: Data Layer & First Vertical Slice
 
-#### `T-04`: SQLite Connection, Canonical Schema & Migration Script
-- **Implements:** `FR-1`, `FR-2`, `NFR-10`
+#### `T-05a`: Seed Catalog Fixtures (55 Nigerian Restaurants)
+- **Implements:** `FR-1`
 - **Depends on:** `T-02`
-- **Goal:** Add `better-sqlite3` singleton (`WAL`, `foreign_keys = ON`), `schema.sql`, `migrate.ts`, and wire real DB ping into `GET /api/v1/health`.
-- **Files likely touched:** `backend/src/db/connection.ts`, `backend/src/db/schema.sql`, `backend/src/db/migrate.ts`, `backend/src/controllers/health.controller.ts`, `backend/src/server.ts`, `backend/tests/helpers/testDb.ts`
-- **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §4.2.
-- **Acceptance:**
-  - `npm run migrate` succeeds twice idempotently.
-  - All 7 tables, `CHECK` constraints, foreign keys, and 8 indexes exist.
-  - `GET /api/v1/health` returns `200` with `database: "connected"` (and `503` on DB failure).
-- **Out of scope:** Seed data, restaurant queries.
-- **How to verify:** `cd backend && npm run migrate && npm run migrate`
+- **Goal:** Author clean deterministic seed dataset (`seedData.ts`) containing 55 realistic Nigerian restaurants across all 4 price tiers, 7 required cuisines (>= 6 each), 6 dietary options, deliberate ties (`rating`, `delivery_time_minutes`, `price_tier`), >= 3 zero-review restaurants, >= 3 description-only keyword restaurants, and `asset://<slug>` image keys (`OQ-2`).
+- **Files likely touched:** `backend/src/db/seedData.ts`
+- **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §4.4.
+- **Acceptance:** Dataset satisfies every count, distribution, tie, and keyword rule in `FR-1`.
+- **Out of scope:** DB insertion runner, hashing, API endpoints.
+- **How to verify:** `cd backend && npm run typecheck`
 
-#### `T-05`: Deterministic Seed Script (55 Nigerian Restaurants)
-- **Implements:** `FR-1`, `NFR-1`
-- **Depends on:** `T-04` (resolve `OQ-2` image strategy & `OQ-8` demo account email)
-- **Goal:** Seed exactly 55 realistic Nigerian restaurants, 7 cuisines (>= 6 each), 6 dietary options, 3 bcrypt-hashed reviewer accounts, realistic reviews, deliberate ties, 3 zero-review restaurants, and 3 description-only keyword restaurants.
-- **Files likely touched:** `backend/src/db/seed.ts`
+#### `T-05b`: Idempotent Seed Runner & Local-Dev Reviewer Accounts
+- **Implements:** `FR-1`, `NFR-1`, `NFR-4`
+- **Depends on:** `T-05a`
+- **Goal:** Implement `backend/src/db/seed.ts` to idempotently insert cuisines, dietary options, 55 restaurants, join mappings, 3 `bcryptjs`-hashed reviewer accounts (including `demo@localbuka.test` with password from `env.DEMO_USER_PASSWORD`, `OQ-8`), and reviews inside a transaction, then recompute exact `rating` and `review_count` aggregates.
+- **Files likely touched:** `backend/src/db/seed.ts`, `backend/src/config/env.ts`
 - **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §4.4.
 - **Acceptance:**
   - Running `npm run seed` twice yields exactly 55 restaurants with zero duplicates.
   - `restaurants.rating` & `restaurants.review_count` match actual `reviews` rows.
-  - Reviewer `password_hash` is bcrypt-hashed, never plaintext.
+  - Reviewer `password_hash` is bcrypt-hashed, never plaintext; `DEMO_USER_PASSWORD` is never hardcoded.
 - **Out of scope:** API endpoints, UI.
 - **How to verify:** Run `npm run seed` twice and inspect table counts via Node/SQLite one-liner.
 
 #### `T-06`: Restaurants Repository & Basic List API Slice
 - **Implements:** `FR-6`, `NFR-3`
-- **Depends on:** `T-05`
+- **Depends on:** `T-05b`
 - **Goal:** Implement `restaurants.repo.ts` (`snake_case` → `camelCase` mapper), `restaurants.service.ts`, `restaurants.controller.ts`, `restaurants.routes.ts`, and `GET /api/v1/restaurants` returning real paginated rows (default sort `rating DESC, id ASC`, `limit=12`).
 - **Files likely touched:** `backend/src/repositories/restaurants.repo.ts`, `backend/src/services/restaurants.service.ts`, `backend/src/controllers/restaurants.controller.ts`, `backend/src/routes/restaurants.routes.ts`, `backend/src/types/api.ts`, `backend/src/app.ts`
 - **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §5.4.
@@ -105,18 +115,18 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Advanced filters, search, cursor validation (added in `T-08`–`T-09`).
 - **How to verify:** `curl "http://localhost:4000/api/v1/restaurants?limit=12"`
 
-#### `T-07`: Basic Frontend Discovery List (End-to-End Slice)
+#### `T-07`: Basic Frontend Discovery List & Local Category Image Resolver
 - **Implements:** `FR-12`, `NFR-8`
-- **Depends on:** `T-03`, `T-06`
-- **Goal:** Render live restaurants from `GET /api/v1/restaurants` in `DiscoveryScreen` using `RestaurantList`, `RestaurantCard` (with image `onError` fallback & `"New"` badge for 0 reviews), and `StateViews` (`LoadingView`, `EmptyView`, `ErrorView`).
-- **Files likely touched:** `frontend/src/services/restaurantsApi.ts`, `frontend/src/utils/format.ts`, `frontend/src/components/StateViews.tsx`, `frontend/src/components/RestaurantCard.tsx`, `frontend/src/components/RestaurantList.tsx`, `frontend/src/screens/DiscoveryScreen.tsx`, `frontend/assets/`
-- **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §8.2 & §8.4.
+- **Depends on:** `T-04`, `T-06`
+- **Goal:** Add the 8 locally bundled category image assets (`nigerian.png`, `suya-and-grill.png`, `swallow.png`, `pepper-soup.png`, `jollof.png`, `continental.png`, `desserts.png`, `default.png` — `OQ-2`) + `resolveRestaurantImage()`, and render live restaurants from `GET /api/v1/restaurants` in `DiscoveryScreen` using `RestaurantList`, `RestaurantCard` (`"New"` badge for 0 reviews), and `StateViews` (`LoadingView`, `EmptyView`, `ErrorView`).
+- **Files likely touched:** `frontend/assets/*.png`, `frontend/src/utils/images.ts`, `frontend/src/services/restaurantsApi.ts`, `frontend/src/utils/format.ts`, `frontend/src/components/StateViews.tsx`, `frontend/src/components/RestaurantCard.tsx`, `frontend/src/components/RestaurantList.tsx`, `frontend/src/screens/DiscoveryScreen.tsx`
+- **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §4.4, §8.2 & §8.4.
 - **Acceptance:**
   - Initial load shows `LoadingView` → real API cards (zero mock arrays).
   - Unreachable backend shows `ErrorView` with working `Retry`.
-  - Broken image URLs fall back to local bundled asset.
+  - Unknown `asset://` key or `onError` falls back cleanly to `default.png`.
 - **Out of scope:** Search, filters, sorting, infinite scroll.
-- **How to verify:** Launch app against live backend, then stop backend and verify `ErrorView` + `Retry`.
+- **How to verify:** Launch app in Expo Go against live backend, then stop backend and verify `ErrorView` + `Retry`.
 
 ---
 
@@ -134,30 +144,32 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Frontend filter UI.
 - **How to verify:** Test valid & invalid query strings via `curl`.
 
-#### `T-09`: Full Search, Combined Filtering, Sorting & Keyset Cursor Engine
+#### `T-09`: Full Search, Combined Filtering, Sorting & Keyset Cursor Engine *(TDD)*
 - **Implements:** `FR-4`, `FR-5`, `FR-6`, `NFR-3`, `NFR-7`
 - **Depends on:** `T-08`
-- **Goal:** Implement `utils/cursor.ts` (Base64URL `{ v, sort, order, value, id, filterHash }`), escaped `LIKE` search across `name`, `cuisine`, `short_description`, OR-within / AND-across filters, `sort`/`order`, and `limit + 1` cursor pagination with `id ASC` tie-breaker.
-- **Files likely touched:** `backend/src/utils/cursor.ts`, `backend/src/repositories/restaurants.repo.ts`, `backend/src/services/restaurants.service.ts`
-- **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §5.4 & [ADR-003](decisions/ADR-003-cursor-based-keyset-pagination.md), [ADR-008](decisions/ADR-008-search-escape-and-filter-boolean-semantics.md).
+- **Goal:** Write failing `backend/tests/restaurants.test.ts` cases first (3-field search, wildcard escape, combined filters, strict `openNow`, canonical `filterHash`, all 6 sort/order pairs including `rating ASC` w/ `0.0`, tie-broken cursor traversal, invalid cursor), then implement `utils/cursor.ts`, repository query builder, and service orchestration until green.
+- **Files likely touched:** `backend/tests/restaurants.test.ts`, `backend/src/utils/cursor.ts`, `backend/src/repositories/restaurants.repo.ts`, `backend/src/services/restaurants.service.ts`
+- **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §5.4 & §5.4.1, [ADR-003](decisions/ADR-003-cursor-based-keyset-pagination.md), [ADR-008](decisions/ADR-008-search-escape-and-filter-boolean-semantics.md).
 - **Acceptance:**
   - Wildcard `q=%` does not dump all rows.
   - Traversing all pages with `limit=5` across tied ratings returns zero duplicates and zero skipped rows.
+  - `?cuisine=jollof,swallow` and `?cuisine=swallow,jollof` produce identical `filterHash`.
   - Tampered/mismatched cursor returns `400 INVALID_CURSOR`.
 - **Out of scope:** Frontend hooks/UI.
-- **How to verify:** `curl` traversal across pages + wildcard + mismatched cursor tests.
+- **How to verify:** `cd backend && npm test -- restaurants`
 
-#### `T-10`: Frontend `useDebounce`, `queryParams`, `useFilterOptions` & `useRestaurantsDiscovery`
+#### `T-10`: Frontend `useDebounce` *(TDD)*, `queryParams`, `useFilterOptions` & `useRestaurantsDiscovery`
 - **Implements:** `FR-11`, `FR-12`, `NFR-6`
 - **Depends on:** `T-07`, `T-09`
-- **Goal:** Build discovery state hook with 300ms debounce, `AbortController` request cancellation, `isFetchingNextRef` pagination lock, `id`-based deduplication, pull-to-refresh, and page-2+ error retention.
-- **Files likely touched:** `frontend/src/hooks/useDebounce.ts`, `frontend/src/hooks/useFilterOptions.ts`, `frontend/src/hooks/useRestaurantsDiscovery.ts`, `frontend/src/utils/queryParams.ts`, `frontend/src/services/restaurantsApi.ts`
+- **Goal:** Write failing `frontend/__tests__/useDebounce.test.ts` first, then build discovery state hook with 300ms debounce, `AbortController` request cancellation, `isFetchingNextRef` pagination lock, `id`-based deduplication, pull-to-refresh, and page-2+ error retention.
+- **Files likely touched:** `frontend/__tests__/useDebounce.test.ts`, `frontend/src/hooks/useDebounce.ts`, `frontend/src/hooks/useFilterOptions.ts`, `frontend/src/hooks/useRestaurantsDiscovery.ts`, `frontend/src/utils/queryParams.ts`, `frontend/src/services/restaurantsApi.ts`
 - **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §8.3 & §8.5.
 - **Acceptance:**
+  - `useDebounce.test.ts` passes with `jest.useFakeTimers()`.
   - Rapid search typing aborts stale requests and resets cursor to `null`.
   - Page 2+ error keeps page 1 items visible.
 - **Out of scope:** Filter modal/chips components.
-- **How to verify:** Typecheck + wire into `T-11`/`T-12`.
+- **How to verify:** `cd frontend && npm test -- useDebounce`
 
 #### `T-11`: Discovery Search Header, Filter Controls, Modal & Active Chips
 - **Implements:** `FR-11`, `NFR-8`
@@ -172,17 +184,16 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Detail screen, Auth.
 - **How to verify:** Manual walkthrough of search, modal apply/cancel, chip removal, sort switching.
 
-#### `T-12`: Wire Complete Discovery Screen (Infinite Scroll, Pull-to-Refresh, Retry Footer)
+#### `T-12`: Wire Complete Discovery Screen + `DiscoveryScreen.test.tsx` *(TDD)*
 - **Implements:** `FR-11`, `FR-12`
 - **Depends on:** `T-11`
-- **Goal:** Connect `useRestaurantsDiscovery` and `useFilterOptions` into `DiscoveryScreen` with `onEndReached`, `RefreshControl`, pagination retry footer, and `EmptyView` Clear All Filters action.
-- **Files likely touched:** `frontend/src/screens/DiscoveryScreen.tsx`, `frontend/src/components/RestaurantList.tsx`
+- **Goal:** Write failing `frontend/__tests__/DiscoveryScreen.test.tsx` (loading, empty + Clear All Filters, error + Retry) first, then connect `useRestaurantsDiscovery` and `useFilterOptions` into `DiscoveryScreen` with `onEndReached`, `RefreshControl`, and pagination retry footer.
+- **Files likely touched:** `frontend/__tests__/DiscoveryScreen.test.tsx`, `frontend/src/screens/DiscoveryScreen.tsx`, `frontend/src/components/RestaurantList.tsx`
 - **Acceptance:**
-  - Scrolling loads pages cleanly with zero duplicate keys.
-  - Pull-to-refresh preserves current list until fresh page 1 replaces it.
-  - Empty results show `EmptyView` with working `Clear All Filters`.
+  - `DiscoveryScreen.test.tsx` passes.
+  - Scrolling loads pages cleanly with zero duplicate keys; pull-to-refresh preserves current list until fresh page 1 replaces it.
 - **Out of scope:** Detail screen, auth.
-- **How to verify:** Manual scroll + refresh + offline retry test.
+- **How to verify:** `cd frontend && npm test -- DiscoveryScreen` + manual scroll/refresh/offline check in Expo Go.
 
 ---
 
@@ -200,35 +211,47 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Posting reviews, auth.
 - **How to verify:** `curl` valid, missing, invalid ID, and 0-review restaurant.
 
-#### `T-14`: Backend Auth (`signup`, `login`, `me`, `requireAuth` Middleware)
+#### `T-14a`: Backend Users Repo, Auth Service & Zod Schemas
+- **Implements:** `FR-8`, `NFR-1`, `NFR-2`
+- **Depends on:** `T-02`
+- **Goal:** Implement `users.repo.ts`, `auth.service.ts` (`bcryptjs` cost 10, `HS256` pinned JWT), and `auth.schema.ts` (`displayName` trimmed *before* `2..60` check, `email` trimmed/lowercased, password `8..72`).
+- **Files likely touched:** `backend/src/repositories/users.repo.ts`, `backend/src/services/auth.service.ts`, `backend/src/validators/auth.schema.ts`
+- **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §5.7–5.8 & §7.
+- **Acceptance:** `tsc --noEmit` passes; password hashing & `HS256` pinning verified.
+- **Out of scope:** Express routes/middleware, frontend modal.
+- **How to verify:** `cd backend && npm run typecheck`
+
+#### `T-14b`: Backend Auth Routes, `requireAuth` Middleware & `auth.test.ts` *(TDD)*
 - **Implements:** `FR-8`, `NFR-1`, `NFR-2`, `NFR-4`
-- **Depends on:** `T-04`
-- **Goal:** Implement `users.repo.ts`, `auth.service.ts` (`bcryptjs` cost 10, `HS256` pinned JWT), `auth.schema.ts` (password 8..72), `auth.controller.ts`, `auth.routes.ts`, `middleware/auth.ts` (`UNAUTHORIZED` vs `TOKEN_EXPIRED`), and `types/express.d.ts`.
-- **Files likely touched:** `backend/src/repositories/users.repo.ts`, `backend/src/services/auth.service.ts`, `backend/src/validators/auth.schema.ts`, `backend/src/controllers/auth.controller.ts`, `backend/src/routes/auth.routes.ts`, `backend/src/middleware/auth.ts`, `backend/src/types/express.d.ts`, `backend/src/app.ts`
+- **Depends on:** `T-14a`, `T-03`
+- **Goal:** Write failing `backend/tests/auth.test.ts` first, then wire `auth.controller.ts`, `auth.routes.ts`, `middleware/auth.ts` (`UNAUTHORIZED` vs `TOKEN_EXPIRED`), and `types/express.d.ts` into `app.ts`.
+- **Files likely touched:** `backend/tests/auth.test.ts`, `backend/src/controllers/auth.controller.ts`, `backend/src/routes/auth.routes.ts`, `backend/src/middleware/auth.ts`, `backend/src/types/express.d.ts`, `backend/src/app.ts`
 - **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §5.7–5.9 & §7.
 - **Acceptance:**
   - Duplicate email (any casing) returns `409 EMAIL_ALREADY_EXISTS`.
   - Unknown email and wrong password return identical `401 INVALID_CREDENTIALS`.
   - Expired JWT returns `401 TOKEN_EXPIRED`.
+  - `cd backend && npm test -- auth` passes.
 - **Out of scope:** Frontend auth modal.
-- **How to verify:** `curl` signup, duplicate signup, login (valid/bad), `/auth/me` (valid/missing/expired).
+- **How to verify:** `cd backend && npm test -- auth`
 
-#### `T-15`: Backend Authenticated Review Submission (`POST /api/v1/restaurants/:id/reviews`)
+#### `T-15`: Backend Authenticated Review Submission (`POST /restaurants/:id/reviews`) *(TDD)*
 - **Implements:** `FR-9`, `NFR-3`
-- **Depends on:** `T-13`, `T-14`
-- **Goal:** Protect `POST /restaurants/:id/reviews` with `requireAuth`, validate `{ rating: int 1..5, comment: trimmed 1..1000 }`, ignore any spoofed `userId`, insert + recalculate `rating` and `review_count` atomically in a single SQLite transaction, return `{ review, restaurantSummary }`.
-- **Files likely touched:** `backend/src/validators/reviews.schema.ts`, `backend/src/repositories/reviews.repo.ts`, `backend/src/services/reviews.service.ts`, `backend/src/controllers/reviews.controller.ts`, `backend/src/routes/restaurants.routes.ts`
+- **Depends on:** `T-13`, `T-14b`
+- **Goal:** Write failing `backend/tests/reviews.test.ts` first (including unauthenticated, expired JWT, spoofed `userId`, invalid rating/comment, unknown restaurant, atomic aggregate update, and public author privacy on `GET /reviews`), then implement `reviews.schema.ts`, `reviews.repo.ts`, `reviews.service.ts`, and `reviews.controller.ts`.
+- **Files likely touched:** `backend/tests/reviews.test.ts`, `backend/src/validators/reviews.schema.ts`, `backend/src/repositories/reviews.repo.ts`, `backend/src/services/reviews.service.ts`, `backend/src/controllers/reviews.controller.ts`, `backend/src/routes/restaurants.routes.ts`
 - **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §4.3 & §5.10.
 - **Acceptance:**
   - `review.author.id` strictly matches JWT `sub` even if body sends another `userId`.
   - Restaurant `rating` & `review_count` update atomically.
   - Nonexistent restaurant returns `404 RESTAURANT_NOT_FOUND`.
+  - `cd backend && npm test -- reviews` passes.
 - **Out of scope:** Frontend form.
-- **How to verify:** `curl` valid, unauthenticated, spoofed `userId`, invalid rating, whitespace comment.
+- **How to verify:** `cd backend && npm test -- reviews`
 
 #### `T-16`: Frontend `tokenStorage`, `AuthContext` & `AuthModalScreen`
 - **Implements:** `FR-15`, `NFR-2`, `NFR-8`
-- **Depends on:** `T-03`, `T-14`
+- **Depends on:** `T-04`, `T-14b`
 - **Goal:** Implement `tokenStorage.ts` (`expo-secure-store` native, `localStorage` web only), `authApi.ts`, `AuthContext.tsx` (mount restore via `/auth/me`, silent `401` clear, `handleUnauthorized()`), and `AuthModalScreen.tsx` (login/signup toggle, reason banner).
 - **Files likely touched:** `frontend/src/services/tokenStorage.ts`, `frontend/src/services/authApi.ts`, `frontend/src/context/AuthContext.tsx`, `frontend/src/screens/AuthModalScreen.tsx`, `frontend/src/navigation/RootNavigator.tsx`, `frontend/src/components/SearchHeader.tsx`, `frontend/App.tsx`
 - **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §7 & §8.1.
@@ -236,7 +259,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
   - App restores valid session on reload; clears invalid/expired token silently.
   - AuthModal displays `"Your session has expired. Please log in again."` when opened with `reason: 'session_expired'`.
 - **Out of scope:** Review submission UI.
-- **How to verify:** Sign up, reload app, verify persistence, log out, log in.
+- **How to verify:** Sign up, reload app, verify persistence, log out, log in (in Expo Go).
 
 #### `T-17`: Frontend `RestaurantDetailScreen`, `ReviewList` & `useRestaurantDetail`
 - **Implements:** `FR-13`, `NFR-8`
@@ -250,51 +273,51 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Review creation form (added in `T-18`).
 - **How to verify:** Navigate from Discovery to both reviewed and 0-review restaurants.
 
-#### `T-18`: Frontend `ReviewForm`, Draft Preservation & Cross-Screen Rating Sync
+#### `T-18`: Frontend `ReviewForm`, Draft Preservation, Sync & `ReviewForm.test.tsx` *(TDD)*
 - **Implements:** `FR-13`, `FR-14`, `NFR-8`
 - **Depends on:** `T-15`, `T-16`, `T-17`
-- **Goal:** Implement `ReviewForm` (1–5 star picker, `0/1000` counter, inline validation, double-submit disabled state, `KeyboardAvoidingView`, draft preservation across `AuthModal` and `401 TOKEN_EXPIRED`), prepend review on `201`, and sync updated `rating`/`reviewCount` back to `DiscoveryScreen` without resetting scroll position.
-- **Files likely touched:** `frontend/src/components/ReviewForm.tsx`, `frontend/src/screens/RestaurantDetailScreen.tsx`, `frontend/src/hooks/useRestaurantDetail.ts`, `frontend/src/screens/DiscoveryScreen.tsx`
+- **Goal:** Write failing `frontend/__tests__/ReviewForm.test.tsx` (inline validation without API call, `401 TOKEN_EXPIRED` preserving draft) first, then implement `ReviewForm` (1–5 star picker, `0/1000` counter, double-submit guard, `KeyboardAvoidingView`, draft preservation across `AuthModal`), prepend review on `201`, and sync updated `rating`/`reviewCount` back to `DiscoveryScreen` without resetting scroll position.
+- **Files likely touched:** `frontend/__tests__/ReviewForm.test.tsx`, `frontend/src/components/ReviewForm.tsx`, `frontend/src/screens/RestaurantDetailScreen.tsx`, `frontend/src/hooks/useRestaurantDetail.ts`, `frontend/src/screens/DiscoveryScreen.tsx`
 - **Behavior/contract:** Per [ARCHITECTURE.md](ARCHITECTURE.md) §8.3 & §8.5.
 - **Acceptance:**
-  - Submitting empty rating or whitespace comment shows inline error without calling API.
+  - `ReviewForm.test.tsx` passes.
   - `401 TOKEN_EXPIRED` opens AuthModal while preserving typed draft.
   - After `201`, review appears immediately and Discovery card reflects new rating/count.
 - **Out of scope:** Bonus features.
-- **How to verify:** End-to-end review flow logged out, logged in, invalid, and expired-token simulation.
+- **How to verify:** `cd frontend && npm test -- ReviewForm` + end-to-end review flow in Expo Go.
 
 ---
 
-### Milestone 5: Automated Testing & Cross-Target Verification
+### Milestone 5: Regression Sweep & Physical Phone Verification
 
-#### `T-19`: Backend Automated Test Suite
+#### `T-19`: Backend Full Regression & Edge-Case Audit
 - **Implements:** `FR-1`..`FR-10`, `NFR-1`..`NFR-4`
 - **Depends on:** `T-09`, `T-15`
-- **Goal:** Write high-signal Jest + Supertest suites running against isolated `:memory:`/temp SQLite DBs covering every row in [TESTING.md](TESTING.md) §2.
+- **Goal:** Fill any remaining gaps against [TESTING.md](TESTING.md) §2 (e.g., `health`, `filters`, `reviews` cursor tamper, `400 INVALID_JSON`, `404 NOT_FOUND`) and verify clean run across isolated `:memory:`/temp SQLite DBs.
 - **Files likely touched:** `backend/tests/restaurants.test.ts`, `backend/tests/auth.test.ts`, `backend/tests/reviews.test.ts`
-- **Acceptance:** All backend tests pass cleanly with `cd backend && npm test` and `describe("FR-x: ...")` labels.
+- **Acceptance:** Full `cd backend && npm test && npm run typecheck` passes green.
 - **Out of scope:** Production load tests.
 - **How to verify:** `cd backend && npm test && npm run typecheck`
 
-#### `T-20`: Frontend Automated Test Suite & Cross-Target Networking Check
+#### `T-20`: Frontend Regression Sweep & Physical Phone (Expo Go) Smoke Test
 - **Implements:** `FR-11`..`FR-15`, `NFR-5`, `NFR-6`, `NFR-9`
 - **Depends on:** `T-18`
-- **Goal:** Write Jest + React Native Testing Library tests covering `useDebounce`, `DiscoveryScreen` states, and `ReviewForm` validation/`401` draft preservation per [TESTING.md](TESTING.md) §3; verify networking on target runtime (`OQ-1`).
-- **Files likely touched:** `frontend/__tests__/useDebounce.test.ts`, `frontend/__tests__/DiscoveryScreen.test.tsx`, `frontend/__tests__/ReviewForm.test.tsx`
-- **Acceptance:** All frontend tests pass cleanly with `cd frontend && npm test`; manual 10-step smoke test passes.
+- **Goal:** Verify full `frontend/` test suite passes and execute the complete 10-step manual smoke test from [TESTING.md](TESTING.md) §4 on **Physical Phone + Expo Go** over host LAN IP (`OQ-1`).
+- **Files likely touched:** `frontend/__tests__/*.test.*` (if any gaps found)
+- **Acceptance:** `npm test` and `npm run typecheck` pass green; all 10 smoke test steps verified on device.
 - **Out of scope:** E2E Detox/Playwright suite.
-- **How to verify:** `cd frontend && npm test && npm run typecheck`
+- **How to verify:** `cd frontend && npm test && npm run typecheck` + on-device walkthrough.
 
 ---
 
 ### Milestone 6: Final Documentation & Cold-Clone Verification
 
-#### `T-21`: Finalize `README.md` (`curl` Examples, Demo Account, Screenshots/Video) & `REFLECTION.md`
+#### `T-21`: Finalize `README.md` (Screenshots, Video, `curl`, Demo Account) & `REFLECTION.md`
 - **Implements:** Deliverables (Assessment 15%)
-- **Depends on:** `T-19`, `T-20` (resolve `OQ-3`, `OQ-7`, `OQ-8`)
-- **Goal:** Populate `README.md` with exact verified commands, ready-to-copy `curl` examples (and optional `docs/postman_collection.json`), local-dev demo account, and screenshots/2–3 min video link. Prompt human author to complete `REFLECTION.md` Q5 & Q6.
+- **Depends on:** `T-19`, `T-20`
+- **Goal:** Capture and embed **4–6 crisp screenshots** directly in `README.md` (Discovery, Active Filter Chips, Empty/Error Retry state, Detail + Reviews, Submit Review/Auth) plus a link to a **2–3 minute Loom/unlisted screen recording** right below them (`OQ-3`). Populate verified `curl` examples (and optional `docs/postman_collection.json` per `OQ-7`) and local-dev fixture `demo@localbuka.test` note (`OQ-8`). Prompt human author to complete `REFLECTION.md` Q5 & Q6.
 - **Files likely touched:** `README.md`, `docs/screenshots/`, `docs/REFLECTION.md`, optional `docs/postman_collection.json`
-- **Acceptance:** Zero placeholders remain except human-authored items completed by the owner; zero committed `.env` or `.sqlite` files.
+- **Acceptance:** All 4–6 screenshots render cleanly on GitHub; video link accessible without login friction; zero committed `.env` or `.sqlite` files.
 - **How to verify:** Check `git ls-files` and preview rendered Markdown links.
 
 #### `T-22`: Cold-Clone Verification
@@ -310,12 +333,12 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 
 | Time Block | Tasks | Exit Gate ("Definition of Done") |
 | --- | --- | --- |
-| **0:00–0:45** | `T-01`–`T-05` | Repo scaffolded; `npm run migrate && npm run seed` succeeds twice with 55 restaurants |
-| **0:45–2:15** | `T-06`–`T-09` | Full discovery API verified via `curl`; basic live Discovery list renders |
-| **2:15–4:00** | `T-10`–`T-12` | Complete Discovery UI: debounce, Filter Modal, chips, sort, infinite scroll, error/retry |
-| **4:00–5:45** | `T-13`–`T-18` | Detail screen, AuthModal, ReviewForm, atomic rating updates, cross-screen sync, `401` draft preservation |
-| **5:45–6:45** | `T-19`–`T-20` | `npm test` & `npm run typecheck` green in both `backend/` and `frontend/` |
-| **6:45–7:30** | `T-21` | `README.md` `curl` examples, screenshots/video, `REFLECTION.md` completed by owner |
+| **0:00–0:45** | `T-01`–`T-05b` | Repo scaffolded; `/health` hits real SQLite; `npm run migrate && npm run seed` succeeds twice with 55 restaurants |
+| **0:45–2:15** | `T-06`–`T-09` | Full discovery API + TDD tests green; basic live Discovery list renders w/ local assets |
+| **2:15–4:00** | `T-10`–`T-12` | Complete Discovery UI + TDD tests green: debounce, Filter Modal, chips, sort, infinite scroll, error/retry |
+| **4:00–5:45** | `T-13`–`T-18` | Detail screen, AuthModal, ReviewForm + TDD tests green, atomic rating updates, sync, `401` draft preservation |
+| **5:45–6:45** | `T-19`–`T-20` | Full `npm test` & `npm run typecheck` green + 10-step smoke test on Physical Phone (Expo Go) |
+| **6:45–7:30** | `T-21` | `README.md` `curl` examples, 4–6 screenshots + 2–3 min video link, `REFLECTION.md` completed by owner |
 | **7:30–8:00** | `T-22` | Cold-clone verification passes verbatim; ready to share |
 
 ---
@@ -324,28 +347,28 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 
 | Req ID | Summary | Task(s) | Planned Code Path(s) | Test Suite(s) | Status |
 | --- | --- | --- | --- | --- | --- |
-| `FR-1` | Schema & idempotent seed (55 restaurants) | `T-04`, `T-05` | `backend/src/db/{schema.sql,migrate.ts,seed.ts}` | `testDb.ts`, `restaurants.test.ts` | Pending |
-| `FR-2` | `GET /api/v1/health` | `T-02`, `T-04` | `backend/src/routes/health.routes.ts`, `controllers/health.controller.ts` | `restaurants.test.ts` | Pending |
+| `FR-1` | Schema & idempotent seed (55 restaurants) | `T-02`, `T-05a`, `T-05b` | `backend/src/db/{schema.sql,migrate.ts,seedData.ts,seed.ts}` | `testDb.ts`, `restaurants.test.ts` | Pending |
+| `FR-2` | `GET /api/v1/health` | `T-03` | `backend/src/routes/health.routes.ts`, `controllers/health.controller.ts` | `restaurants.test.ts` | Pending |
 | `FR-3` | `GET /api/v1/filters` | `T-08` | `backend/src/routes/restaurants.routes.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
 | `FR-4` | Search (name, cuisine, description, escaped `LIKE`) | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
 | `FR-5` | Combinable filters + strict `openNow` | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
 | `FR-6` | Sorting + keyset cursor pagination | `T-06`, `T-09` | `backend/src/utils/cursor.ts`, `services/restaurants.service.ts` | `restaurants.test.ts` | Pending |
 | `FR-7` | Restaurant detail + paginated reviews | `T-13` | `backend/src/repositories/reviews.repo.ts`, `controllers/reviews.controller.ts` | `restaurants.test.ts`, `reviews.test.ts` | Pending |
-| `FR-8` | Auth (`signup`, `login`, `me`) | `T-14` | `backend/src/services/auth.service.ts`, `middleware/auth.ts` | `auth.test.ts` | Pending |
+| `FR-8` | Auth (`signup`, `login`, `me`) | `T-14a`, `T-14b` | `backend/src/services/auth.service.ts`, `middleware/auth.ts` | `auth.test.ts` | Pending |
 | `FR-9` | `POST /reviews` (JWT `sub`, atomic tx) | `T-15` | `backend/src/services/reviews.service.ts`, `repositories/reviews.repo.ts` | `reviews.test.ts` | Pending |
-| `FR-10` | Uniform error envelope & input limits | `T-02`, `T-08` | `backend/src/middleware/errorHandler.ts`, `utils/errors.ts` | `restaurants.test.ts`, `auth.test.ts` | Pending |
+| `FR-10` | Uniform error envelope & input limits | `T-03`, `T-08` | `backend/src/middleware/errorHandler.ts`, `utils/errors.ts` | `restaurants.test.ts`, `auth.test.ts` | Pending |
 | `FR-11` | Discovery search/debounce/filters/chips/sort | `T-10`, `T-11`, `T-12` | `frontend/src/hooks/useDebounce.ts`, `components/{SearchHeader,FilterModal,ActiveFilterChips}.tsx` | `useDebounce.test.ts` | Pending |
 | `FR-12` | Virtualized list + loading/empty/error/retry | `T-07`, `T-10`, `T-12` | `frontend/src/components/{RestaurantList,RestaurantCard,StateViews}.tsx` | `DiscoveryScreen.test.tsx` | Pending |
 | `FR-13` | Detail screen + cross-screen rating sync | `T-17`, `T-18` | `frontend/src/screens/RestaurantDetailScreen.tsx`, `hooks/useRestaurantDetail.ts` | Manual smoke test | Pending |
 | `FR-14` | ReviewForm validation & `401` draft preservation | `T-18` | `frontend/src/components/ReviewForm.tsx` | `ReviewForm.test.tsx` | Pending |
 | `FR-15` | AuthModal & session restore lifecycle | `T-16` | `frontend/src/context/AuthContext.tsx`, `screens/AuthModalScreen.tsx` | Manual smoke test | Pending |
-| `NFR-1` | `bcryptjs` password hashing | `T-05`, `T-14` | `backend/src/services/auth.service.ts`, `db/seed.ts` | `auth.test.ts` | Pending |
-| `NFR-2` | `HS256` pinned JWT, fail-fast secret >= 32 | `T-01`, `T-14`, `T-16` | `backend/src/config/env.ts`, `services/auth.service.ts` | `auth.test.ts` | Pending |
+| `NFR-1` | `bcryptjs` password hashing | `T-05b`, `T-14a`, `T-14b` | `backend/src/services/auth.service.ts`, `db/seed.ts` | `auth.test.ts` | Pending |
+| `NFR-2` | `HS256` pinned JWT, fail-fast secret >= 32 | `T-01`, `T-14a`, `T-14b`, `T-16` | `backend/src/config/env.ts`, `services/auth.service.ts` | `auth.test.ts` | Pending |
 | `NFR-3` | Parameterized SQL + JWT `sub` isolation | `T-06`, `T-09`, `T-13`, `T-15` | `backend/src/repositories/*.ts` | `restaurants.test.ts`, `reviews.test.ts` | Pending |
-| `NFR-4` | No committed secrets/DBs, safe logging | `T-01`, `T-02`, `T-22` | `.gitignore`, `backend/src/utils/logger.ts` | `git ls-files` check | Pending |
-| `NFR-5` | Strict TypeScript across both packages | `T-01`, `T-03`, `T-19`, `T-20` | `tsconfig.json` (both) | `tsc --noEmit` | Pending |
-| `NFR-6` | 10s client timeout + request cancellation | `T-03`, `T-10` | `frontend/src/services/apiClient.ts`, `hooks/useRestaurantsDiscovery.ts` | `DiscoveryScreen.test.tsx` + manual | Pending |
-| `NFR-7` | Indexed keyset pagination + memoized cards | `T-04`, `T-07`, `T-09` | `schema.sql`, `RestaurantCard.tsx` | Code review | Pending |
-| `NFR-8` | Baseline accessibility & >= 44pt targets | `T-07`, `T-11`, `T-16`–`T-18` | `frontend/src/components/*.tsx` | Component review | Pending |
-| `NFR-9` | Local networking matrix & web fallback note | `T-03`, `T-20`, `T-21` | `README.md`, `frontend/src/config/env.ts` | Manual target run | Pending |
-| `NFR-10` | UTC ISO-8601 timestamps & SQL portability | `T-04` | `backend/src/db/schema.sql` | Schema inspection | Pending |
+| `NFR-4` | No committed secrets/DBs, safe logging | `T-01`, `T-03`, `T-05b`, `T-22` | `.gitignore`, `backend/src/utils/logger.ts` | `git ls-files` check | Pending |
+| `NFR-5` | Strict TypeScript across both packages | `T-01`, `T-04`, `T-19`, `T-20` | `tsconfig.json` (both) | `tsc --noEmit` | Pending |
+| `NFR-6` | 10s client timeout + request cancellation | `T-04`, `T-10` | `frontend/src/services/apiClient.ts`, `hooks/useRestaurantsDiscovery.ts` | `DiscoveryScreen.test.tsx` + manual | Pending |
+| `NFR-7` | Indexed keyset pagination + memoized cards | `T-02`, `T-07`, `T-09` | `schema.sql`, `RestaurantCard.tsx` | Code review | Pending |
+| `NFR-8` | Baseline accessibility, >= 44pt targets & contrast | `T-07`, `T-11`, `T-16`–`T-18` | `frontend/src/components/*.tsx` | Component review | Pending |
+| `NFR-9` | Physical Phone (Expo Go) & networking matrix | `T-04`, `T-20`, `T-21` | `README.md`, `frontend/src/config/env.ts` | On-device smoke test | Pending |
+| `NFR-10` | UTC ISO-8601 timestamps & SQL portability | `T-02` | `backend/src/db/schema.sql` | Schema inspection | Pending |

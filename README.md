@@ -2,7 +2,7 @@
 
 End-to-end Restaurant Discovery feature built with a layered Node.js/Express + TypeScript + SQLite backend API and a React Native (Expo) + TypeScript mobile frontend.
 
-> **Project Status:** Architecture, specification, decision records, and vertical-slice implementation plan are complete. Application implementation has not started yet — see [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/PLAN.md](docs/PLAN.md).
+> **Project Status:** Architecture, specification, decision records, and vertical-slice implementation plan are complete (key setup choices locked for Physical Phone + Expo Go and local category assets). Application implementation has not started yet — see [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/PLAN.md](docs/PLAN.md).
 
 ## Overview & Tech Stack
 
@@ -44,7 +44,7 @@ localbuka-restaurant-discovery/
 │   └── tests/                 # Isolated integration tests + helpers
 └── frontend/                  # React Native (Expo) + TypeScript mobile app
     ├── .env.example
-    ├── assets/                # Local fallback food category images / icons
+    ├── assets/                # 8 locally bundled category images (7 cuisines + fallback)
     ├── src/                   # config, navigation, context, screens, components, hooks, services, types, utils, theme
     └── __tests__/             # Unit and component tests
 ```
@@ -67,7 +67,8 @@ localbuka-restaurant-discovery/
 ## Prerequisites
 
 - **Node.js** (current LTS release) and **npm**
-- **iOS Simulator** (macOS), **Android Emulator**, **physical device with Expo Go**, or a desktop browser (web fallback)
+- **Primary Target:** Physical phone with **Expo Go** on the same Wi-Fi network as the host machine (see Local Networking Matrix below)
+- Optional alternatives: iOS Simulator (macOS), Android Emulator, or desktop browser (web fallback)
 
 ## Planned Setup & Run Commands
 
@@ -108,7 +109,7 @@ cd frontend && npm test
 | --- | --- | --- |
 | **iOS Simulator (macOS)** | `http://localhost:4000/api/v1` | Shares host loopback interface |
 | **Android Emulator** | `http://10.0.2.2:4000/api/v1` | `localhost` inside Android refers to the emulator itself |
-| **Physical Phone (Expo Go)** | `http://<HOST_LAN_IP>:4000/api/v1` | Phone and laptop must share the same Wi-Fi; allow TCP `4000` through firewall |
+| **Physical Phone (Expo Go) — Primary Target** | `http://<HOST_LAN_IP>:4000/api/v1` | Phone and laptop must share the same Wi-Fi; allow TCP `4000` through firewall |
 | **Web Fallback (Desktop Browser)** | `http://localhost:4000/api/v1` | Backend `CORS_ORIGIN` must include the Expo web origin |
 
 ## Planned API Overview
@@ -131,11 +132,12 @@ Full request/response schemas and error mappings live in [docs/ARCHITECTURE.md](
 
 ## Demo Account (Local Dev Only)
 
-*Will be populated when `backend/src/db/seed.ts` is implemented (`T-05`). Clearly labeled non-production credentials for local testing only.*
+- **Email:** `demo@localbuka.test`
+- **Password:** Set via `DEMO_USER_PASSWORD` in `backend/.env` (non-sensitive local-only test fixture; never reuse a real password). Seeded when `npm run seed` runs (`T-05b`).
 
-## Screenshots / Screen Recording
+## Screenshots & Walkthrough Video
 
-*Placeholder — 3–4 screenshots or a link to a 2–3 minute walkthrough video will be placed in `docs/screenshots/` and linked here once MVP flows are verified.*
+*Placeholder — 4–6 screenshots (Discovery, Active Filter Chips, Empty/Error Retry state, Detail + Reviews, Submit Review/Auth) will be placed in `docs/screenshots/` and embedded directly here once MVP flows are verified, followed by a link to a 2–3 minute Loom/unlisted screen recording.*
 
 ## Written Reflection
 
