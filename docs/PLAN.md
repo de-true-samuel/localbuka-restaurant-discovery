@@ -63,7 +63,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Restaurant or auth routes.
 - **How to verify:** Start server and `curl http://localhost:4000/api/v1/health`.
 
-#### `T-04`: Frontend Expo Scaffold & `apiClient` Skeleton (Physical Phone + Expo Go)
+#### `T-04`: Frontend Expo Scaffold & `apiClient` Skeleton (Physical Phone + Expo Go) *(Done)*
 - **Implements:** `NFR-5`, `NFR-6`, `NFR-9`
 - **Depends on:** `T-03`
 - **Goal:** Initialize Expo + TypeScript (`strict: true`) + React Navigation Native Stack + `apiClient` (10s `AbortController` timeout + typed `AppApiError`) + theme tokens + minimal Discovery shell verifying connectivity to `/health` from **Physical Phone + Expo Go** (`http://<HOST_LAN_IP>:4000/api/v1`, `OQ-1`).
@@ -366,9 +366,9 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `NFR-2` | `HS256` pinned JWT, fail-fast secret >= 32 | `T-01`, `T-14a`, `T-14b`, `T-16` | `backend/src/config/env.ts`, `services/auth.service.ts` | `auth.test.ts` | In Progress (`T-01` done) |
 | `NFR-3` | Parameterized SQL + JWT `sub` isolation | `T-06`, `T-09`, `T-13`, `T-15` | `backend/src/repositories/*.ts` | `restaurants.test.ts`, `reviews.test.ts` | Pending |
 | `NFR-4` | No committed secrets/DBs, safe logging | `T-01`, `T-03`, `T-05b`, `T-22` | `.gitignore`, `backend/src/utils/logger.ts` | `git ls-files` check | In Progress (`T-01` done) |
-| `NFR-5` | Strict TypeScript across both packages | `T-01`, `T-04`, `T-19`, `T-20` | `tsconfig.json` (both) | `tsc --noEmit` | In Progress (`backend/` done) |
-| `NFR-6` | 10s client timeout + request cancellation | `T-04`, `T-10` | `frontend/src/services/apiClient.ts`, `hooks/useRestaurantsDiscovery.ts` | `DiscoveryScreen.test.tsx` + manual | Pending |
+| `NFR-5` | Strict TypeScript across both packages | `T-01`, `T-04`, `T-19`, `T-20` | `tsconfig.json` (both) | `tsc --noEmit` | Done (both packages green) |
+| `NFR-6` | 10s client timeout + request cancellation | `T-04`, `T-10` | `frontend/src/services/apiClient.ts`, `hooks/useRestaurantsDiscovery.ts` | `apiClient.test.ts`, `DiscoveryScreen.test.tsx` | In Progress (`T-04` done) |
 | `NFR-7` | Indexed keyset pagination + memoized cards | `T-02`, `T-07`, `T-09` | `schema.sql`, `RestaurantCard.tsx` | `schema.test.ts` | In Progress (`T-02` done) |
 | `NFR-8` | Baseline accessibility, >= 44pt targets & contrast | `T-07`, `T-11`, `T-16`–`T-18` | `frontend/src/components/*.tsx` | Component review | Pending |
-| `NFR-9` | Physical Phone (Expo Go) & networking matrix | `T-04`, `T-20`, `T-21` | `README.md`, `frontend/src/config/env.ts` | On-device smoke test | Pending |
+| `NFR-9` | Physical Phone (Expo Go) & networking matrix | `T-04`, `T-20`, `T-21` | `README.md`, `frontend/src/config/env.ts` | On-device smoke test | In Progress (`T-04` ready for device test) |
 | `NFR-10` | UTC ISO-8601 timestamps & SQL portability | `T-02` | `backend/src/db/schema.sql` | `schema.test.ts` | Done |

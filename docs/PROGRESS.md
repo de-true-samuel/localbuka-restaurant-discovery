@@ -24,8 +24,10 @@
 
 - `T-03`: Express app (`createApp` exported without `app.listen`), `server.ts` (bound to `0.0.0.0` for LAN/Expo Go, graceful shutdown), `requestId` middleware + safe structured request logging, `helmet`, `cors` allowlist, `100kb` JSON limit, uniform `errorHandler` + `notFoundHandler`, real DB `GET /api/v1/health`, and `tests/health.test.ts` (5/5 passing; 10/10 total). Live server verified against local `backend/.env`.
 
+- `T-04`: Frontend Expo SDK 58 scaffold (`package.json`, `package-lock.json`, `index.ts`, `app.json`, `tsconfig.json`, `jest.config.js`, `App.tsx`), `src/config/env.ts`, `src/types/api.ts`, `src/services/apiClient.ts` (10s `AbortController` timeout, uniform error envelope parsing, token getter), `src/theme/tokens.ts`, `src/navigation/RootNavigator.tsx`, minimal `src/screens/DiscoveryScreen.tsx` (live `/api/v1/health` check), and `__tests__/apiClient.test.ts` (4/4 passing; `tsc --noEmit` passing in both packages).
+
 ## In Progress
-- None — ready to start `T-04` (Frontend Expo scaffold & `apiClient` skeleton for Physical Phone + Expo Go).
+- None — ready to start Milestone 2 (`T-05a`: seed catalog fixtures for 55 Nigerian restaurants).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -46,8 +48,8 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-04` (Frontend Expo scaffold & `apiClient` configured for Physical Phone + Expo Go over host LAN IP).
-2. Execute `T-05a` / `T-05b` (seed 55 Nigerian restaurants + local demo user).
+1. Execute `T-05a` (55 Nigerian restaurant seed catalog fixtures) and `T-05b` (idempotent seed runner + local demo account).
+2. Execute `T-06` (restaurants repository & list API) and `T-07` (live Discovery list + 8 local category assets).
 3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 
 ## Gotchas
