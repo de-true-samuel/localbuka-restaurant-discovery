@@ -184,7 +184,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Detail screen, Auth.
 - **How to verify:** Manual walkthrough of search, modal apply/cancel, chip removal, sort switching.
 
-#### `T-12`: Wire Complete Discovery Screen + `DiscoveryScreen.test.tsx` *(TDD)*
+#### `T-12`: Wire Complete Discovery Screen + `DiscoveryScreen.test.tsx` *(TDD — Done)*
 - **Implements:** `FR-11`, `FR-12`
 - **Depends on:** `T-11`
 - **Goal:** Write failing `frontend/__tests__/DiscoveryScreen.test.tsx` (loading, empty + Clear All Filters, error + Retry) first, then connect `useRestaurantsDiscovery` and `useFilterOptions` into `DiscoveryScreen` with `onEndReached`, `RefreshControl`, and pagination retry footer.
@@ -357,8 +357,8 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `FR-8` | Auth (`signup`, `login`, `me`) | `T-14a`, `T-14b` | `backend/src/services/auth.service.ts`, `middleware/auth.ts` | `auth.test.ts` | Pending |
 | `FR-9` | `POST /reviews` (JWT `sub`, atomic tx) | `T-15` | `backend/src/services/reviews.service.ts`, `repositories/reviews.repo.ts` | `reviews.test.ts` | Pending |
 | `FR-10` | Uniform error envelope & input limits | `T-03`, `T-08` | `backend/src/middleware/errorHandler.ts`, `utils/errors.ts` | `health.test.ts`, `restaurants.test.ts` | Done |
-| `FR-11` | Discovery search/debounce/filters/chips/sort | `T-10`, `T-11`, `T-12` | `frontend/src/hooks/useDebounce.ts`, `components/{SearchHeader,FilterModal,ActiveFilterChips}.tsx` | `useDebounce.test.ts` | Pending |
-| `FR-12` | Virtualized list + loading/empty/error/retry | `T-07`, `T-10`, `T-12` | `frontend/src/components/{RestaurantList,RestaurantCard,StateViews}.tsx` | `images.test.ts`, `DiscoveryScreen.test.tsx` | In Progress (`T-07` done) |
+| `FR-11` | Discovery search/debounce/filters/chips/sort | `T-10`, `T-11`, `T-12` | `frontend/src/hooks/useDebounce.ts`, `components/{SearchHeader,FilterModal,ActiveFilterChips}.tsx` | `useDebounce.test.ts` | Done |
+| `FR-12` | Virtualized list + loading/empty/error/retry | `T-07`, `T-10`, `T-12` | `frontend/src/components/{RestaurantList,RestaurantCard,StateViews}.tsx` | `images.test.ts`, `DiscoveryScreen.test.tsx` | Done |
 | `FR-13` | Detail screen + cross-screen rating sync | `T-17`, `T-18` | `frontend/src/screens/RestaurantDetailScreen.tsx`, `hooks/useRestaurantDetail.ts` | Manual smoke test | Pending |
 | `FR-14` | ReviewForm validation & `401` draft preservation | `T-18` | `frontend/src/components/ReviewForm.tsx` | `ReviewForm.test.tsx` | Pending |
 | `FR-15` | AuthModal & session restore lifecycle | `T-16` | `frontend/src/context/AuthContext.tsx`, `screens/AuthModalScreen.tsx` | Manual smoke test | Pending |

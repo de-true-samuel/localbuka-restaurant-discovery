@@ -43,8 +43,10 @@
 
 - `T-11`: Added `SearchHeader.tsx`, `FilterControlsBar.tsx`, `FilterModal.tsx` (draft-vs-apply, Reset, live `/filters` options), and `ActiveFilterChips.tsx` (removable chips + Clear all), all with `>= 44pt` tap targets and baseline accessibility labels/roles. Frontend `typecheck` and `7/7` tests green.
 
+- `T-12`: TDD `DiscoveryScreen.test.tsx` (loading, empty + Clear All Filters, error + Retry) + wired complete `DiscoveryScreen.tsx`, `RestaurantList.tsx` (`onEndReached`, `RefreshControl`, pagination retry footer), and `RootNavigator.tsx` (`headerShown: false` for Discovery). Switched `SafeAreaView` to `react-native-safe-area-context`. Frontend: `4` suites, `10/10` passing; `typecheck` green. **Milestone 3 complete.**
+
 ## In Progress
-- None — ready to start `T-12` (TDD `DiscoveryScreen.test.tsx` + wire complete Discovery screen w/ infinite scroll, pull-to-refresh, and retry footer).
+- None — ready to start Milestone 4 (`T-13`: backend `GET /api/v1/restaurants/:id` & paginated `/reviews`).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -65,8 +67,8 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-12` (TDD `DiscoveryScreen.test.tsx` + wire complete Discovery screen w/ infinite scroll, pull-to-refresh, retry footer, and EmptyView Clear All Filters).
-2. Execute `T-13` (backend `GET /api/v1/restaurants/:id` & paginated `/reviews`).
+1. Execute `T-13` (backend `GET /api/v1/restaurants/:id` & paginated `/reviews` with public author projection).
+2. Execute `T-14a` & `T-14b` (backend auth: `users.repo`, `auth.service`, `signup`/`login`/`me`, `requireAuth` w/ TDD `auth.test.ts`).
 3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 
 ## Gotchas

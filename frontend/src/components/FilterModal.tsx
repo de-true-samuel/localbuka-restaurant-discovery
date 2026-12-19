@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import {
   Modal,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Switch,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, layout, radii, spacing, typography } from '../theme/tokens';
 import type { FilterOptionsResponse } from '../types/api';
 import { cloneFilters, EMPTY_FILTERS, type RestaurantFilters } from '../utils/queryParams';

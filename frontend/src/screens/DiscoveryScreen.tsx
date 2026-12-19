@@ -1,60 +1,88 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActiveFilterChips } from '../components/ActiveFilterChips';
+import { FilterControlsBar } from '../components/FilterControlsBar';
+import { FilterModal } from '../components/FilterModal';
 import { RestaurantList } from '../components/RestaurantList';
+import { SearchHeader } from '../components/SearchHeader';
 import { ErrorView, LoadingView } from '../components/StateViews';
-import { fetchRestaurants } from '../services/restaurantsApi';
-import { AppApiError } from '../services/apiClient';
+import { useFilterOptions } from '../hooks/useFilterOptions';
+import { useRestaurantsDiscovery } from '../hooks/useRestaurantsDiscovery';
 import { colors } from '../theme/tokens';
 import type { RestaurantSummary } from '../types/api';
 
-export function DiscoveryScreen() {
-  const [items, setItems] = useState<RestaurantSummary[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+interface DiscoveryScreenProps {
+  onPressRestaurant?: (restaurant: RestaurantSummary) => void;
+  authSlot?: ReactNode;
+}
 
-  const loadInitial = useCallback(async (signal?: AbortSignal) => {
-    setIsLoading(true);
-    setErrorMessage(null);
-    try {
-      const response = await fetchRestaurants({}, { signal });
-      setItems(response.data);
-    } catch (err) {
-      if (signal?.aborted) {
-        return;
-      }
-      const message =
-        err instanceof AppApiError
-          ? err.message
-          : 'Could not reach the LocalBuka server. Please try again.';
-      setErrorMessage(message);
-    } finally {
-      if (!signal?.aborted) {
-        setIsLoading(false);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void loadInitial(controller.signal);
-    return () => controller.abort();
-  }, [loadInitial]);
+export function DiscoveryScreen({ onPressRestaurant, authSlot }: DiscoveryScreenProps) {
+  const [filterModalVisible, setFilterModalVisible] = useState(false);
+  const { options: filterOptions } = useFilterOptions();
+  const discovery = useRestaurantsDiscovery();
 
   return (
-    <View style={styles.container}>
-      {isLoading ? (
-        <LoadingView />
-      ) : errorMessage ? (
-        <ErrorView message={errorMessage} onAction={() => void loadInitial()} />
-      ) : (
-        <RestaurantList items={items} />
-      )}
-    </View>
+    <SafeAreaView style={styles.safeArea}>
+      <SearchHeader
+        value={discovery.searchInput}
+        onChangeText={discovery.setSearchInput}
+        onClear={() => discovery.setSearchInput('')}
+        rightSlot={authSlot}
+      />
+
+      <FilterControlsBar
+        activeFilterCount={discovery.activeFilterCount}
+        sort={discovery.sort}
+        onOpenFilters={() => setFilterModalVisible(true)}
+        onChangeSort={discovery.setSort}
+      />
+
+      <ActiveFilterChips
+        filters={discovery.appliedFilters}
+        options={filterOptions}
+        onRemoveChip={discovery.removeFilterChip}
+        onClearAll={discovery.clearAllFilters}
+      />
+
+      <View style={styles.body}>
+        {discovery.isInitialLoading ? (
+          <LoadingView />
+        ) : discovery.error && discovery.items.length === 0 ? (
+          <ErrorView message={discovery.error} onAction={discovery.retryInitial} />
+        ) : (
+          <RestaurantList
+            items={discovery.items}
+            onPressCard={onPressRestaurant}
+            isRefreshing={discovery.isRefreshing}
+            onRefresh={discovery.refresh}
+            isLoadingMore={discovery.isLoadingMore}
+            loadMoreError={discovery.loadMoreError}
+            onLoadMore={() => void discovery.loadMore()}
+            onRetryLoadMore={() => void discovery.retryLoadMore()}
+            emptyActionLabel="Clear All Filters"
+            onEmptyAction={discovery.clearAllFilters}
+          />
+        )}
+      </View>
+
+      <FilterModal
+        visible={filterModalVisible}
+        initialFilters={discovery.appliedFilters}
+        options={filterOptions}
+        onApply={discovery.applyFilters}
+        onClose={() => setFilterModalVisible(false)}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.surface,
+  },
+  body: {
     flex: 1,
     backgroundColor: colors.background,
   },

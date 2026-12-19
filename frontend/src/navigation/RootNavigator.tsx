@@ -24,7 +24,7 @@ export function RootNavigator() {
         <Stack.Screen
           name="Discovery"
           component={DiscoveryScreen}
-          options={{ title: 'LocalBuka' }}
+          options={{ headerShown: false }}
         />
       </Stack.Navigator>
     </NavigationContainer>
