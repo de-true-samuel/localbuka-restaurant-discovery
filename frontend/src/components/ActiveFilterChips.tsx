@@ -89,6 +89,7 @@ export function ActiveFilterChips({
             key={chip.key}
             accessibilityRole="button"
             accessibilityLabel={`Remove filter ${chip.label}`}
+            accessibilityHint="Removes this active filter"
             onPress={() => onRemoveChip(chip)}
             style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
           >
@@ -99,6 +100,7 @@ export function ActiveFilterChips({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Clear all filters"
+          accessibilityHint="Removes all active filters"
           onPress={onClearAll}
           style={({ pressed }) => [styles.clearAllChip, pressed && styles.pressed]}
         >

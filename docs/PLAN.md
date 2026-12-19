@@ -348,7 +348,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Files likely touched:** `backend/package.json`, `backend/package-lock.json`, `backend/.env.example`, `backend/src/config/env.ts`, `backend/src/middleware/rateLimit.ts`, `backend/src/app.ts`, `backend/src/server.ts`, `backend/src/utils/errors.ts`, `backend/tests/rateLimit.test.ts`
 - **Acceptance:** Strict `/auth/*`, moderate `POST /reviews`, generous `GET /restaurants*` & `/filters`, `/health` exempt, uniform `429`, `TRUST_PROXY` verified, all backend suites green.
 
-#### `B-02`: Accessibility & WCAG Contrast Pass (Zero New Dependencies)
+#### `B-02`: Accessibility & WCAG Contrast Pass (Zero New Dependencies) *(Done)*
 - **Implements:** `FR-B2`
 - **Depends on:** `B-00`
 - **Goal:** Audit `frontend/src/theme/tokens.ts` and all screens/components for WCAG contrast (`>= 4.5:1` normal / `>= 3:1` large), `accessibilityRole`/`accessibilityLabel`/`accessibilityHint`/`accessibilityState`, `accessibilityLiveRegion="polite"` on dynamic banners, descriptive 1–5 star picker labels, `>= 44pt` touch targets, and dynamic font scaling resilience.
@@ -422,7 +422,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `NFR-9` | Physical Phone (Expo Go) & networking matrix | `T-04`, `T-20`, `T-21` | `README.md`, `frontend/src/config/env.ts` | On-device smoke test | Done (all 10 steps verified on device) |
 | `NFR-10` | UTC ISO-8601 timestamps & SQL portability | `T-02` | `backend/src/db/schema.sql` | `schema.test.ts` | Done |
 | `FR-B1` | Tiered API rate limiting + `TRUST_PROXY` | `B-01` | `backend/src/middleware/rateLimit.ts`, `config/env.ts`, `app.ts` | `rateLimit.test.ts` | Done |
-| `FR-B2` | Zero-dependency accessibility & contrast audit | `B-02` | `frontend/src/theme/tokens.ts`, `components/*.tsx`, `screens/*.tsx` | `DiscoveryScreen.test.tsx`, `ReviewForm.test.tsx` | Planned |
+| `FR-B2` | Zero-dependency accessibility & contrast audit | `B-02` | `frontend/src/theme/tokens.ts`, `components/*.tsx`, `screens/*.tsx` | `DiscoveryScreen.test.tsx`, `ReviewForm.test.tsx` | Done |
 | `FR-B3` | Offline page-1 default Discovery cache | `B-03` | `frontend/src/services/discoveryCache.ts`, `hooks/useRestaurantsDiscovery.ts` | `discoveryCache.test.ts`, `DiscoveryScreen.test.tsx` | Planned |
 | `FR-B4` | Haversine distance sort + `expo-location` | `B-04` | `backend/src/utils/geo.ts`, `db/seedData.ts`, `frontend/src/hooks/useUserLocation.ts` | `geo.test.ts`, `restaurants.test.ts`, `useUserLocation.test.ts` | Planned |
 | `FR-B5` | Render free-tier deployment + live JSON docs | `B-05` | `backend/render.yaml`, `README.md` | Render `/api/v1/health` + `curl` check | Planned |

@@ -44,7 +44,12 @@ export function RestaurantList({
   const renderFooter = () => {
     if (isLoadingMore) {
       return (
-        <View style={styles.footer} accessibilityRole="progressbar" accessibilityLabel="Loading more restaurants">
+        <View
+          style={styles.footer}
+          accessibilityRole="progressbar"
+          accessibilityLabel="Loading more restaurants"
+          accessibilityState={{ busy: true }}
+        >
           <ActivityIndicator size="small" color={colors.primary} />
           <Text style={styles.footerText}>Loading more...</Text>
         </View>
@@ -53,8 +58,14 @@ export function RestaurantList({
 
     if (loadMoreError) {
       return (
-        <View style={styles.footerError} accessibilityRole="alert">
-          <Text style={styles.footerErrorText}>{loadMoreError}</Text>
+        <View style={styles.footerError}>
+          <Text
+            style={styles.footerErrorText}
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+          >
+            {loadMoreError}
+          </Text>
           {onRetryLoadMore ? (
             <Pressable
               accessibilityRole="button"

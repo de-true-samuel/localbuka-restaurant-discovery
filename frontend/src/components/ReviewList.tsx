@@ -17,7 +17,12 @@ function renderStars(rating: number): string {
 export function ReviewList({ reviews, isLoading, error, onRetry }: ReviewListProps) {
   if (isLoading) {
     return (
-      <View style={styles.stateBox} accessibilityRole="progressbar" accessibilityLabel="Loading reviews">
+      <View
+        style={styles.stateBox}
+        accessibilityRole="progressbar"
+        accessibilityLabel="Loading reviews"
+        accessibilityState={{ busy: true }}
+      >
         <ActivityIndicator size="small" color={colors.primary} />
         <Text style={styles.stateText}>Loading reviews...</Text>
       </View>
@@ -26,8 +31,10 @@ export function ReviewList({ reviews, isLoading, error, onRetry }: ReviewListPro
 
   if (error) {
     return (
-      <View style={styles.stateBox} accessibilityRole="alert">
-        <Text style={styles.errorText}>{error}</Text>
+      <View style={styles.stateBox}>
+        <Text style={styles.errorText} accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {error}
+        </Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Retry loading reviews"
@@ -42,7 +49,7 @@ export function ReviewList({ reviews, isLoading, error, onRetry }: ReviewListPro
 
   if (reviews.length === 0) {
     return (
-      <View style={styles.stateBox}>
+      <View style={styles.stateBox} accessibilityLiveRegion="polite">
         <Text style={styles.emptyTitle}>No reviews yet</Text>
         <Text style={styles.stateText}>Be the first to share your experience!</Text>
       </View>

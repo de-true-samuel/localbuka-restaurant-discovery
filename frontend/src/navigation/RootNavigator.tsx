@@ -71,7 +71,7 @@ function DiscoveryRoute({
 
   const authSlot = isAuthenticated && user ? (
     <View style={styles.authRow}>
-      <View style={styles.avatar}>
+      <View style={styles.avatar} accessible={false} importantForAccessibility="no-hide-descendants">
         <Text style={styles.avatarText}>
           {user.displayName.trim().charAt(0).toUpperCase() || 'U'}
         </Text>

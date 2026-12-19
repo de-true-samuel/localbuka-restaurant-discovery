@@ -27,6 +27,7 @@ export function FilterControlsBar({
           accessibilityLabel={
             activeFilterCount > 0 ? `Filters, ${activeFilterCount} active` : 'Open filters'
           }
+          accessibilityHint="Opens filter options modal"
           onPress={onOpenFilters}
           style={({ pressed }) => [
             styles.filterButton,
@@ -54,6 +55,7 @@ export function FilterControlsBar({
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
               accessibilityLabel={`Sort by ${option.label}`}
+              accessibilityHint={`Sorts restaurants by ${option.label}`}
               onPress={() => onChangeSort(option.value)}
               style={({ pressed }) => [
                 styles.sortPill,

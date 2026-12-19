@@ -19,7 +19,8 @@ export const colors = {
   dangerSoft: '#FEE2E2',
   warning: '#92400E',
   warningSoft: '#FEF3C7',
-  star: '#D97706',
+  star: '#B45309', // 5.02:1 on white, 4.66:1 on background
+  starInactive: '#78716C', // 4.80:1 on white for unfilled star icons
 } as const;
 
 export const spacing = {

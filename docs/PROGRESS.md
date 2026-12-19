@@ -78,8 +78,10 @@
 
 - `B-01`: Tiered API rate limiting complete (`express-rate-limit@8.7.6`, named import, in-memory store). Added `TRUST_PROXY` env var (default `false`; accepts `"true"` or positive integer hop count e.g. `1`), `ERROR_CODES.RATE_LIMITED`, `backend/src/middleware/rateLimit.ts` (strict `10/15m` on `POST /auth/signup|login`, moderate `20/15m` on `POST /restaurants/:id/reviews` before auth, generous `120/1m` on reads incl. `GET /auth/me`, `/health` exempt, uniform `429` envelope + `RateLimit-*`/`Retry-After`), wired through `createApp` with optional disable/override config, and added TDD `tests/rateLimit.test.ts`. Verified `typecheck`, `build`, **8/8 suites (69/69 passing)**, and live `curl` (`10×401 → 11th 429 RATE_LIMITED`, `/health` still `200`).
 
+- `B-02`: Zero-dependency accessibility & WCAG contrast pass complete. Measured all token contrast pairs: adjusted `star` (`#D97706` → `#B45309`, `5.02:1` on white / `4.66:1` on background) and added `starInactive` (`#78716C`, `4.80:1` on white). Added missing `accessibilityRole="header"`, `accessibilityViewIsModal`, `accessibilityHint`, `accessibilityState` (`selected`/`checked`/`disabled`/`busy`), `accessibilityLiveRegion="polite"` on alert/empty/success leaf `<Text>` nodes (keeping `Retry` buttons independently focusable), hid decorative avatar/card thumbnail from redundant screen-reader stops, relaxed `RestaurantCard` line clamps (`numberOfLines={2}`) for dynamic font scaling, and added RTNL assertions in `DiscoveryScreen.test.tsx` & `ReviewForm.test.tsx`. Frontend: `typecheck` green, **5/5 suites (17/17 passing)**.
+
 ## In Progress
-- Bonus Phase in progress (next up: `B-02` — Zero-dependency Accessibility & WCAG Contrast Pass).
+- Bonus Phase in progress (next up: `B-03` — Offline Support: Cached Page-1 Default Discovery).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -100,8 +102,8 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Run pre-code check and implement **`B-02` (Zero-dependency Accessibility & WCAG Contrast Pass)**.
-2. Proceed sequentially through `B-03` → `B-04` → `B-05` (with sample JSON responses added to `README.md` in `B-05`).
+1. Run pre-code check and implement **`B-03` (Offline Support — Cached Page 1 Default Discovery via `@react-native-async-storage/async-storage`)**.
+2. Proceed sequentially through `B-04` → `B-05` (with sample JSON responses added to `README.md` in `B-05`).
 3. Owner external checks before sending final submission: confirm GitHub repo visibility, confirm `https://youtu.be/xxXPlsKiDnA` plays cleanly without login friction, and send reply within the 2-day window.
 
 ## Gotchas

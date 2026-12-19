@@ -109,7 +109,9 @@ export function ReviewForm({
 
   return (
     <View style={styles.card}>
-      <Text style={styles.heading}>Write a Review</Text>
+      <Text style={styles.heading} accessibilityRole="header">
+        Write a Review
+      </Text>
 
       <View style={styles.starRow} accessibilityRole="radiogroup" accessibilityLabel="Star rating">
         {[1, 2, 3, 4, 5].map((star) => {
@@ -118,8 +120,9 @@ export function ReviewForm({
             <Pressable
               key={star}
               accessibilityRole="radio"
-              accessibilityState={{ selected: filled }}
+              accessibilityState={{ selected: filled, checked: star === rating }}
               accessibilityLabel={`Rate ${star} ${star === 1 ? 'star' : 'stars'}`}
+              accessibilityHint={`Sets your rating to ${star} out of 5 stars`}
               onPress={() => {
                 setRating(star);
                 setRatingError(null);
@@ -139,7 +142,7 @@ export function ReviewForm({
       </View>
 
       {ratingError ? (
-        <Text style={styles.errorText} accessibilityRole="alert">
+        <Text style={styles.errorText} accessibilityRole="alert" accessibilityLiveRegion="polite">
           {ratingError}
         </Text>
       ) : null}
@@ -163,7 +166,7 @@ export function ReviewForm({
       <View style={styles.counterRow}>
         <View style={styles.flex}>
           {commentError ? (
-            <Text style={styles.errorText} accessibilityRole="alert">
+            <Text style={styles.errorText} accessibilityRole="alert" accessibilityLiveRegion="polite">
               {commentError}
             </Text>
           ) : null}
@@ -174,14 +177,16 @@ export function ReviewForm({
       </View>
 
       {formError ? (
-        <Text style={styles.errorText} accessibilityRole="alert">
+        <Text style={styles.errorText} accessibilityRole="alert" accessibilityLiveRegion="polite">
           {formError}
         </Text>
       ) : null}
 
       {successMessage ? (
-        <View style={styles.successBox} accessibilityRole="alert">
-          <Text style={styles.successText}>{successMessage}</Text>
+        <View style={styles.successBox}>
+          <Text style={styles.successText} accessibilityRole="alert" accessibilityLiveRegion="polite">
+            {successMessage}
+          </Text>
         </View>
       ) : null}
 
@@ -189,6 +194,8 @@ export function ReviewForm({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Submit Review"
+          accessibilityHint="Posts your rating and review comment"
+          accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
           disabled={isSubmitting}
           onPress={() => void handleSubmit()}
           style={({ pressed }) => [
@@ -243,7 +250,7 @@ const styles = StyleSheet.create({
   },
   starGlyph: {
     fontSize: 28,
-    color: colors.border,
+    color: colors.starInactive,
   },
   starGlyphFilled: {
     color: colors.star,

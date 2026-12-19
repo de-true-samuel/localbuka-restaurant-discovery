@@ -109,4 +109,32 @@ describe('FR-14: ReviewForm validation & 401 draft preservation', () => {
     });
     expect(screen.getByLabelText('Review comment').props.value).toBe('');
   });
+
+  it('FR-B2: exposes accessible star picker labels, hints, checked states, and polite alerts', async () => {
+    await render(
+      <ReviewForm
+        isAuthenticated
+        onSubmit={jest.fn()}
+        onRequestAuth={jest.fn()}
+        onUnauthorized={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('header', { name: 'Write a Review' })).toBeTruthy();
+    expect(screen.getByLabelText('Star rating').props.accessibilityRole).toBe('radiogroup');
+
+    const fourStars = screen.getByLabelText('Rate 4 stars');
+    expect(fourStars.props.accessibilityHint).toBe('Sets your rating to 4 out of 5 stars');
+    expect(fourStars.props.accessibilityState?.checked).toBe(false);
+
+    await fireEvent.press(fourStars);
+    expect(screen.getByLabelText('Rate 4 stars').props.accessibilityState?.checked).toBe(true);
+    expect(screen.getByLabelText('Rate 3 stars').props.accessibilityState?.selected).toBe(true);
+    expect(screen.getByLabelText('Rate 3 stars').props.accessibilityState?.checked).toBe(false);
+
+    await fireEvent.press(screen.getByLabelText('Submit Review'));
+    const commentAlert = screen.getByText('Please write a short comment before submitting.');
+    expect(commentAlert.props.accessibilityRole).toBe('alert');
+    expect(commentAlert.props.accessibilityLiveRegion).toBe('polite');
+  });
 });

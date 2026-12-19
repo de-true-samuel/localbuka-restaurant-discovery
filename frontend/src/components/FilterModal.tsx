@@ -81,9 +81,11 @@ export function FilterModal({
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={styles.safeArea} accessibilityViewIsModal>
         <View style={styles.header}>
-          <Text style={styles.title}>Filters</Text>
+          <Text style={styles.title} accessibilityRole="header">
+            Filters
+          </Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Close filters without applying"
@@ -96,11 +98,15 @@ export function FilterModal({
 
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Open Status</Text>
+            <Text style={styles.sectionTitle} accessibilityRole="header">
+              Open Status
+            </Text>
             <View style={styles.switchRow}>
               <Text style={styles.switchLabel}>Open now only</Text>
               <Switch
                 accessibilityLabel="Filter open restaurants only"
+                accessibilityHint="Toggles showing only currently open restaurants"
+                accessibilityState={{ checked: draft.openNow }}
                 value={draft.openNow}
                 onValueChange={(value) => setDraft((prev) => ({ ...prev, openNow: value }))}
                 trackColor={{ false: colors.border, true: colors.primary }}
@@ -109,7 +115,9 @@ export function FilterModal({
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Minimum Rating</Text>
+            <Text style={styles.sectionTitle} accessibilityRole="header">
+              Minimum Rating
+            </Text>
             <View style={styles.chipWrap}>
               {RATING_OPTIONS.map((option) => {
                 const selected = draft.minRating === option.value;
@@ -133,7 +141,9 @@ export function FilterModal({
 
           {options?.priceTiers && options.priceTiers.length > 0 ? (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Price Tier (Naira)</Text>
+              <Text style={styles.sectionTitle} accessibilityRole="header">
+                Price Tier (Naira)
+              </Text>
               <View style={styles.chipWrap}>
                 {options.priceTiers.map((tierOption) => {
                   const selected = draft.priceTiers.includes(tierOption.tier);
@@ -158,7 +168,9 @@ export function FilterModal({
 
           {options?.cuisines && options.cuisines.length > 0 ? (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Cuisines</Text>
+              <Text style={styles.sectionTitle} accessibilityRole="header">
+                Cuisines
+              </Text>
               <View style={styles.chipWrap}>
                 {options.cuisines.map((cuisine) => {
                   const selected = draft.cuisines.includes(cuisine.slug);
@@ -183,7 +195,9 @@ export function FilterModal({
 
           {options?.dietaryOptions && options.dietaryOptions.length > 0 ? (
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Dietary Options</Text>
+              <Text style={styles.sectionTitle} accessibilityRole="header">
+                Dietary Options
+              </Text>
               <View style={styles.chipWrap}>
                 {options.dietaryOptions.map((option) => {
                   const selected = draft.dietary.includes(option.slug);

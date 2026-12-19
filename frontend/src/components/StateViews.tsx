@@ -7,7 +7,12 @@ interface LoadingViewProps {
 
 export function LoadingView({ message = 'Loading restaurants...' }: LoadingViewProps) {
   return (
-    <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={message}>
+    <View
+      style={styles.container}
+      accessibilityRole="progressbar"
+      accessibilityLabel={message}
+      accessibilityState={{ busy: true }}
+    >
       <ActivityIndicator size="large" color={colors.primary} />
       <Text style={styles.message}>{message}</Text>
     </View>
@@ -23,7 +28,7 @@ interface ActionStateViewProps {
 
 export function EmptyView({ title, message, actionLabel, onAction }: ActionStateViewProps) {
   return (
-    <View style={styles.container}>
+    <View style={styles.container} accessibilityLiveRegion="polite">
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
       {actionLabel && onAction ? (
@@ -47,13 +52,16 @@ export function ErrorView({
   onAction,
 }: ActionStateViewProps) {
   return (
-    <View style={styles.container} accessibilityRole="alert">
-      <Text style={styles.errorTitle}>{title}</Text>
+    <View style={styles.container}>
+      <Text style={styles.errorTitle} accessibilityRole="alert" accessibilityLiveRegion="polite">
+        {title}
+      </Text>
       <Text style={styles.message}>{message}</Text>
       {onAction ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={actionLabel}
+          accessibilityHint="Attempts to load data again"
           onPress={onAction}
           style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
         >

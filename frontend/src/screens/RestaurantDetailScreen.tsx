@@ -97,7 +97,9 @@ export function RestaurantDetailScreen({
 
         <View style={styles.section}>
           <View style={styles.titleRow}>
-            <Text style={styles.title}>{restaurant.name}</Text>
+            <Text style={styles.title} accessibilityRole="header">
+              {restaurant.name}
+            </Text>
             <View
               style={[
                 styles.statusBadge,
@@ -155,7 +157,7 @@ export function RestaurantDetailScreen({
         ) : null}
 
         <View style={styles.dividerSection}>
-          <Text style={styles.sectionHeading}>
+          <Text style={styles.sectionHeading} accessibilityRole="header">
             Reviews ({restaurant.reviewCount})
           </Text>
           <ReviewList

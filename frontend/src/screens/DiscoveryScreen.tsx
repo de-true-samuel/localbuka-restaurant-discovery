@@ -68,11 +68,18 @@ export function DiscoveryScreen({
         ) : (
           <>
             {discovery.error ? (
-              <View style={styles.errorBanner} accessibilityRole="alert">
-                <Text style={styles.errorBannerText}>{discovery.error}</Text>
+              <View style={styles.errorBanner}>
+                <Text
+                  style={styles.errorBannerText}
+                  accessibilityRole="alert"
+                  accessibilityLiveRegion="polite"
+                >
+                  {discovery.error}
+                </Text>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Retry"
+                  accessibilityHint="Retries refreshing restaurant results"
                   onPress={discovery.refresh}
                   style={({ pressed }) => [styles.retryButton, pressed && styles.retryPressed]}
                 >

@@ -85,7 +85,7 @@ export function AuthModalScreen({ navigation, route }: Props) {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} accessibilityViewIsModal>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -95,7 +95,9 @@ export function AuthModalScreen({ navigation, route }: Props) {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.headerRow}>
-            <Text style={styles.title}>{mode === 'login' ? 'Log In' : 'Create Account'}</Text>
+            <Text style={styles.title} accessibilityRole="header">
+              {mode === 'login' ? 'Log In' : 'Create Account'}
+            </Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close authentication modal"
@@ -107,8 +109,10 @@ export function AuthModalScreen({ navigation, route }: Props) {
           </View>
 
           {bannerMessage ? (
-            <View style={styles.banner} accessibilityRole="alert">
-              <Text style={styles.bannerText}>{bannerMessage}</Text>
+            <View style={styles.banner}>
+              <Text style={styles.bannerText} accessibilityRole="alert" accessibilityLiveRegion="polite">
+                {bannerMessage}
+              </Text>
             </View>
           ) : null}
 
@@ -186,7 +190,7 @@ export function AuthModalScreen({ navigation, route }: Props) {
           </View>
 
           {errorMessage ? (
-            <Text style={styles.errorText} accessibilityRole="alert">
+            <Text style={styles.errorText} accessibilityRole="alert" accessibilityLiveRegion="polite">
               {errorMessage}
             </Text>
           ) : null}
@@ -194,6 +198,7 @@ export function AuthModalScreen({ navigation, route }: Props) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={mode === 'login' ? 'Submit login' : 'Submit sign up'}
+            accessibilityState={{ disabled: isSubmitting, busy: isSubmitting }}
             disabled={isSubmitting}
             onPress={() => void handleSubmit()}
             style={({ pressed }) => [

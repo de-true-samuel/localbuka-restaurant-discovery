@@ -177,4 +177,48 @@ describe('FR-12: DiscoveryScreen states', () => {
     });
     await view.unmount();
   });
+
+  it('FR-B2: exposes accessible header, card labels, sort states, and polite error live regions', async () => {
+    mockedApi.fetchRestaurants.mockResolvedValueOnce({
+      data: [sampleRestaurant],
+      pageInfo: { nextCursor: null, hasMore: false, limit: 12 },
+    });
+
+    const view = await render(<DiscoveryScreen onPressRestaurant={jest.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Buka Express Yaba')).toBeTruthy();
+    });
+
+    expect(screen.getByRole('header', { name: 'LocalBuka' })).toBeTruthy();
+
+    const topRatedSort = screen.getByLabelText('Sort by Top Rated');
+    expect(topRatedSort.props.accessibilityState?.selected).toBe(true);
+    expect(topRatedSort.props.accessibilityHint).toBe('Sorts restaurants by Top Rated');
+
+    const card = screen.getByRole('button', {
+      name: /Buka Express Yaba, Open, Nigerian • Jollof, 4\.5, ₦₦, 25 min, Yaba, Lagos/,
+    });
+    expect(card.props.accessibilityHint).toBe('Opens restaurant details and reviews');
+    expect(card.props.accessibilityState?.disabled).toBe(false);
+
+    // Trigger inline refresh error banner and confirm polite live region
+    mockedApi.fetchRestaurants.mockRejectedValueOnce(
+      new AppApiError({
+        status: 0,
+        code: 'NETWORK_ERROR',
+        message: 'Offline test error',
+        isNetworkError: true,
+      }),
+    );
+    await fireEvent.changeText(
+      screen.getByLabelText('Search restaurants, cuisines, or dishes'),
+      'test',
+    );
+    await waitFor(() => {
+      const alertBanner = screen.getByRole('alert');
+      expect(alertBanner.props.accessibilityLiveRegion).toBe('polite');
+    });
+    await view.unmount();
+  });
 });

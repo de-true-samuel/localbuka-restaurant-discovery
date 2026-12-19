@@ -30,7 +30,9 @@ function RestaurantCardComponent({ restaurant, onPress }: RestaurantCardProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${restaurant.name}, ${statusLabel}, ${ratingLabel}, ${priceLabel}, ${deliveryLabel}`}
+      accessibilityLabel={`${restaurant.name}, ${statusLabel}, ${cuisinesLine}, ${ratingLabel}, ${priceLabel}, ${deliveryLabel}, ${restaurant.neighborhood}, ${restaurant.city}`}
+      accessibilityHint={onPress ? 'Opens restaurant details and reviews' : undefined}
+      accessibilityState={{ disabled: !onPress }}
       onPress={onPress ? () => onPress(restaurant) : undefined}
       disabled={!onPress}
       style={({ pressed }) => [styles.card, pressed && onPress && styles.cardPressed]}
@@ -40,12 +42,13 @@ function RestaurantCardComponent({ restaurant, onPress }: RestaurantCardProps) {
         onError={() => setImageFailed(true)}
         resizeMode="cover"
         style={styles.image}
-        accessibilityLabel={`${restaurant.name} dish photo`}
+        accessible={false}
+        importantForAccessibility="no"
       />
 
       <View style={styles.content}>
         <View style={styles.headerRow}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={styles.name} numberOfLines={2}>
             {restaurant.name}
           </Text>
           <View
@@ -65,18 +68,18 @@ function RestaurantCardComponent({ restaurant, onPress }: RestaurantCardProps) {
           </View>
         </View>
 
-        <Text style={styles.cuisines} numberOfLines={1}>
+        <Text style={styles.cuisines} numberOfLines={2}>
           {cuisinesLine}
         </Text>
 
-        <Text style={styles.metaLine} numberOfLines={1}>
+        <Text style={styles.metaLine} numberOfLines={2}>
           <Text style={styles.ratingHighlight}>
             {restaurant.reviewCount > 0 ? `★ ${ratingLabel} (${restaurant.reviewCount})` : '★ New'}
           </Text>
           {`  •  ${priceLabel}  •  ${deliveryLabel}`}
         </Text>
 
-        <Text style={styles.location} numberOfLines={1}>
+        <Text style={styles.location} numberOfLines={2}>
           {restaurant.neighborhood}, {restaurant.city}
         </Text>
       </View>

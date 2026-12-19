@@ -13,7 +13,9 @@ export function SearchHeader({ value, onChangeText, onClear, rightSlot }: Search
   return (
     <View style={styles.container}>
       <View style={styles.topRow}>
-        <Text style={styles.brand}>LocalBuka</Text>
+        <Text style={styles.brand} accessibilityRole="header">
+          LocalBuka
+        </Text>
         {rightSlot ? <View>{rightSlot}</View> : null}
       </View>
 
@@ -33,6 +35,7 @@ export function SearchHeader({ value, onChangeText, onClear, rightSlot }: Search
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Clear search"
+            accessibilityHint="Clears the search text"
             onPress={onClear}
             style={({ pressed }) => [styles.clearButton, pressed && styles.clearButtonPressed]}
           >
