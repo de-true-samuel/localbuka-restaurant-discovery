@@ -71,3 +71,22 @@ export async function fetchRestaurantReviews(
     { signal: options.signal },
   );
 }
+
+export interface CreateReviewResponse {
+  review: Review;
+  restaurantSummary: {
+    id: number;
+    rating: number;
+    reviewCount: number;
+  };
+}
+
+export async function createRestaurantReview(
+  restaurantId: number,
+  payload: { rating: number; comment: string },
+): Promise<CreateReviewResponse> {
+  return apiRequest<CreateReviewResponse>(`/restaurants/${restaurantId}/reviews`, {
+    method: 'POST',
+    body: payload,
+  });
+}

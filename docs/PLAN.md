@@ -273,7 +273,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Review creation form (added in `T-18`).
 - **How to verify:** Navigate from Discovery to both reviewed and 0-review restaurants.
 
-#### `T-18`: Frontend `ReviewForm`, Draft Preservation, Sync & `ReviewForm.test.tsx` *(TDD)*
+#### `T-18`: Frontend `ReviewForm`, Draft Preservation, Sync & `ReviewForm.test.tsx` *(TDD — Done)*
 - **Implements:** `FR-13`, `FR-14`, `NFR-8`
 - **Depends on:** `T-15`, `T-16`, `T-17`
 - **Goal:** Write failing `frontend/__tests__/ReviewForm.test.tsx` (inline validation without API call, `401 TOKEN_EXPIRED` preserving draft) first, then implement `ReviewForm` (1–5 star picker, `0/1000` counter, double-submit guard, `KeyboardAvoidingView`, draft preservation across `AuthModal`), prepend review on `201`, and sync updated `rating`/`reviewCount` back to `DiscoveryScreen` without resetting scroll position.
@@ -359,8 +359,8 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `FR-10` | Uniform error envelope & input limits | `T-03`, `T-08` | `backend/src/middleware/errorHandler.ts`, `utils/errors.ts` | `health.test.ts`, `restaurants.test.ts` | Done |
 | `FR-11` | Discovery search/debounce/filters/chips/sort | `T-10`, `T-11`, `T-12` | `frontend/src/hooks/useDebounce.ts`, `components/{SearchHeader,FilterModal,ActiveFilterChips}.tsx` | `useDebounce.test.ts` | Done |
 | `FR-12` | Virtualized list + loading/empty/error/retry | `T-07`, `T-10`, `T-12` | `frontend/src/components/{RestaurantList,RestaurantCard,StateViews}.tsx` | `images.test.ts`, `DiscoveryScreen.test.tsx` | Done |
-| `FR-13` | Detail screen + cross-screen rating sync | `T-17`, `T-18` | `frontend/src/screens/RestaurantDetailScreen.tsx`, `hooks/useRestaurantDetail.ts` | Manual smoke test | Pending |
-| `FR-14` | ReviewForm validation & `401` draft preservation | `T-18` | `frontend/src/components/ReviewForm.tsx` | `ReviewForm.test.tsx` | Pending |
+| `FR-13` | Detail screen + cross-screen rating sync | `T-17`, `T-18` | `frontend/src/screens/RestaurantDetailScreen.tsx`, `hooks/useRestaurantDetail.ts` | Manual smoke test | Done |
+| `FR-14` | ReviewForm validation & `401` draft preservation | `T-18` | `frontend/src/components/ReviewForm.tsx` | `ReviewForm.test.tsx` | Done |
 | `FR-15` | AuthModal & session restore lifecycle | `T-16` | `frontend/src/context/AuthContext.tsx`, `screens/AuthModalScreen.tsx` | Manual smoke test | Done |
 | `NFR-1` | `bcryptjs` password hashing | `T-05b`, `T-14a`, `T-14b` | `backend/src/services/auth.service.ts`, `db/seed.ts` | `seed.test.ts`, `auth.test.ts` | Done |
 | `NFR-2` | `HS256` pinned JWT, fail-fast secret >= 32 | `T-01`, `T-14a`, `T-14b`, `T-16` | `backend/src/config/env.ts`, `services/auth.service.ts` | `auth.test.ts` | Done |
@@ -369,6 +369,6 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `NFR-5` | Strict TypeScript across both packages | `T-01`, `T-04`, `T-19`, `T-20` | `tsconfig.json` (both) | `tsc --noEmit` | Done (both packages green) |
 | `NFR-6` | 10s client timeout + request cancellation | `T-04`, `T-10` | `frontend/src/services/apiClient.ts`, `hooks/useRestaurantsDiscovery.ts` | `apiClient.test.ts`, `DiscoveryScreen.test.tsx` | Done |
 | `NFR-7` | Indexed keyset pagination + memoized cards | `T-02`, `T-07`, `T-09` | `schema.sql`, `RestaurantCard.tsx` | `schema.test.ts` | In Progress (`T-02` done) |
-| `NFR-8` | Baseline accessibility, >= 44pt targets & contrast | `T-07`, `T-11`, `T-16`–`T-18` | `frontend/src/components/*.tsx` | Component review | In Progress (`T-07` done) |
+| `NFR-8` | Baseline accessibility, >= 44pt targets & contrast | `T-07`, `T-11`, `T-16`–`T-18` | `frontend/src/components/*.tsx` | Component review | Done |
 | `NFR-9` | Physical Phone (Expo Go) & networking matrix | `T-04`, `T-20`, `T-21` | `README.md`, `frontend/src/config/env.ts` | On-device smoke test | In Progress (Walking skeleton verified on device; full smoke test in `T-20`) |
 | `NFR-10` | UTC ISO-8601 timestamps & SQL portability | `T-02` | `backend/src/db/schema.sql` | `schema.test.ts` | Done |

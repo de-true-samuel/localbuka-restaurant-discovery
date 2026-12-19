@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActiveFilterChips } from '../components/ActiveFilterChips';
@@ -8,19 +8,34 @@ import { RestaurantList } from '../components/RestaurantList';
 import { SearchHeader } from '../components/SearchHeader';
 import { ErrorView, LoadingView } from '../components/StateViews';
 import { useFilterOptions } from '../hooks/useFilterOptions';
-import { useRestaurantsDiscovery } from '../hooks/useRestaurantsDiscovery';
+import {
+  useRestaurantsDiscovery,
+  type RestaurantSummaryPatch,
+} from '../hooks/useRestaurantsDiscovery';
 import { colors } from '../theme/tokens';
 import type { RestaurantSummary } from '../types/api';
 
 interface DiscoveryScreenProps {
   onPressRestaurant?: (restaurant: RestaurantSummary) => void;
   authSlot?: ReactNode;
+  summaryPatch?: RestaurantSummaryPatch | null;
 }
 
-export function DiscoveryScreen({ onPressRestaurant, authSlot }: DiscoveryScreenProps) {
+export function DiscoveryScreen({
+  onPressRestaurant,
+  authSlot,
+  summaryPatch = null,
+}: DiscoveryScreenProps) {
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const { options: filterOptions } = useFilterOptions();
   const discovery = useRestaurantsDiscovery();
+
+  const { applyRestaurantSummaryUpdate } = discovery;
+  useEffect(() => {
+    if (summaryPatch) {
+      applyRestaurantSummaryUpdate(summaryPatch);
+    }
+  }, [summaryPatch, applyRestaurantSummaryUpdate]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
