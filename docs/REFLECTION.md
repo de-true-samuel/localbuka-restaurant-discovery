@@ -1,7 +1,7 @@
 # Written Reflection — LocalBuka Restaurant Discovery
 
 > **Target Length:** 1–2 pages  
-> **Note:** Sections 1–4 reflect the documented architecture and engineering trade-offs. Sections 5 and 6 are intentionally left as templates for the author to fill in honestly after implementation.
+> **Status:** Complete (Sections 1–6 finalized; includes post-MVP bonus features `B-01`–`B-05`).
 
 ---
 
@@ -34,7 +34,7 @@ The LocalBuka Restaurant Discovery feature is structured as a decoupled full-sta
 | Review identity spoofing | `userId` derived exclusively from verified JWT `sub` | Unchanged (core invariant) |
 | Account enumeration | Identical generic `401 INVALID_CREDENTIALS` on wrong password or unknown email | Rate limiting + uniform response timing |
 | Token theft / expiry | Explicit `HS256` pinning, `exp` enforcement, distinct `TOKEN_EXPIRED`, `expo-secure-store` on native | 15m access tokens + rotated refresh tokens + revocation; `httpOnly` `Secure` cookies on web |
-| Review spam / abuse | Auth required + length caps | Redis IP/user rate limiting, email verification, moderation queue |
+| Review spam / abuse | Auth required + length caps + tiered in-memory IP rate limiting (`express-rate-limit`) | Redis-backed distributed limiter, email verification, moderation queue |
 | Secret exposure | `.env` git-ignored, fail-fast Zod env validator (>= 32 char `JWT_SECRET`), safe logging | Cloud secret manager, automated rotation, log redaction, `npm audit` / Dependabot |
 
 ---
@@ -46,7 +46,7 @@ The LocalBuka Restaurant Discovery feature is structured as a decoupled full-sta
 - **Multiple reviews per user per restaurant:** Simplifies repeated live demo testing; production should enforce edit-or-limit policies plus rate limiting to deter spam.
 - **`bcryptjs` vs `argon2id`:** Pure JS avoids native build failures across Windows/macOS/Linux within a 6–8h budget; `argon2id` is stronger for production.
 - **Web token storage fallback:** `localStorage` is used only when `Platform.OS === 'web'`; production web apps should migrate to `httpOnly`, `Secure`, `SameSite=Lax` cookies.
-- **Deferred items:** Cloud deployment, offline cached page-1 results, GPS distance sort, rate limiting, and a full VoiceOver/TalkBack audit remain quarantined as post-MVP improvements.
+- **Post-MVP bonus scope completed & remaining production work:** All 5 optional bonus features were implemented after the MVP baseline (`B-01` tiered `express-rate-limit` with `TRUST_PROXY`, `B-02` WCAG contrast/accessibility pass, `B-03` AsyncStorage offline page-1 cache, `B-04` Haversine distance sort across all 55 seeded coordinates with `expo-location`, and `B-05` live Railway backend deployment with `backend/railway.json`). Because Railway's container filesystem is ephemeral, SQLite runs `migrate` + idempotent `seed` on boot — moving to managed PostgreSQL, Redis-backed rate limiting, `argon2id`, rotated refresh tokens, and a manual VoiceOver/TalkBack screen-reader sweep remain the natural next steps for production.
 
 ---
 
