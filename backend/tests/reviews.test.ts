@@ -117,6 +117,14 @@ describe('FR-9 & NFR-3: POST /api/v1/restaurants/:id/reviews', () => {
 
     expect(res.status).toBe(404);
     expect(res.body.error.code).toBe('RESTAURANT_NOT_FOUND');
+
+    const badIdRes = await request(app)
+      .post('/api/v1/restaurants/abc/reviews')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ rating: 5, comment: 'Invalid ID' });
+
+    expect(badIdRes.status).toBe(400);
+    expect(badIdRes.body.error.code).toBe('VALIDATION_ERROR');
   });
 
   it('persists reviews and atomically recomputes rating and review_count', async () => {

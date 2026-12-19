@@ -59,8 +59,10 @@
 
 - `T-18`: TDD `ReviewForm.test.tsx` (4/4 red → green), `components/ReviewForm.tsx` (1–5 star picker, `0/1000` counter, inline validation, double-submit guard, draft preservation across `AuthModal` & `401 TOKEN_EXPIRED`, success confirmation), `createRestaurantReview()` in `restaurantsApi.ts`, and cross-screen rating/count sync via `RootNavigator.tsx` → `DiscoveryScreen.tsx`. **Milestone 4 complete — entire full-stack MVP is feature-complete!** (`Backend`: `7` suites / `62` tests; `Frontend`: `5` suites / `14` tests — `76/76` green.)
 
+- `T-19`: Backend full regression & edge-case sweep complete — added `dietary` OR union, wrong-secret & malformed auth header checks on `/auth/me`, and invalid `:id` check on `POST /reviews`. Verified `typecheck`, `build`, and `7` suites / `62/62` tests passing with clean worker teardown.
+
 ## In Progress
-- None — ready to start Milestone 5 (`T-19` & `T-20`: regression sweeps + 10-step Physical Phone Expo Go smoke test).
+- None — ready for `T-20` (frontend regression check + 10-step Physical Phone Expo Go smoke test).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -81,8 +83,8 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-19` (backend full regression & edge-case sweep) and `T-20` (frontend regression sweep + your 10-step Physical Phone Expo Go smoke test per `docs/TESTING.md` §4).
-2. Execute `T-21` (finalize `README.md` `curl` examples, embed 4–6 screenshots + 2–3 min video link, complete human-authored `REFLECTION.md` Q5 & Q6) and `T-22` (cold-clone verification).
+1. Execute `T-20` (full frontend suite check + **your 10-step Physical Phone Expo Go smoke test** per `docs/TESTING.md` §4 — also a great time to grab your 4–6 screenshots + 2–3 min walkthrough recording for `T-21`).
+2. Execute `T-21` (finalize `README.md` `curl` examples, screenshots + video link, and human-authored `REFLECTION.md` Q5 & Q6) and `T-22` (cold-clone verification).
 
 ## Gotchas
 - On Android Emulator, `localhost` points to the emulator itself — use `http://10.0.2.2:4000/api/v1`.

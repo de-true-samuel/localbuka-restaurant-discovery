@@ -222,6 +222,17 @@ describe('FR-4, FR-5, FR-6 & NFR-3: search, combined filters, sort & keyset curs
       expect(matchesCuisine).toBe(true);
     }
 
+    const dietaryUnionRes = await request(app).get(
+      '/api/v1/restaurants?dietary=vegan,vegetarian&limit=50',
+    );
+    expect(dietaryUnionRes.status).toBe(200);
+    expect(dietaryUnionRes.body.data.length).toBeGreaterThanOrEqual(5);
+    for (const item of dietaryUnionRes.body.data as RestaurantSummary[]) {
+      expect(
+        item.dietaryOptions.some((d) => d === 'Vegan' || d === 'Vegetarian'),
+      ).toBe(true);
+    }
+
     const comboRes = await request(app).get(
       '/api/v1/restaurants?cuisine=nigerian&priceTier=2&minRating=4.0&dietary=halal&openNow=true&limit=50',
     );

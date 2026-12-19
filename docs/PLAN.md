@@ -290,7 +290,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 
 ### Milestone 5: Regression Sweep & Physical Phone Verification
 
-#### `T-19`: Backend Full Regression & Edge-Case Audit
+#### `T-19`: Backend Full Regression & Edge-Case Audit *(Done)*
 - **Implements:** `FR-1`..`FR-10`, `NFR-1`..`NFR-4`
 - **Depends on:** `T-09`, `T-15`
 - **Goal:** Fill any remaining gaps against [TESTING.md](TESTING.md) §2 (e.g., `health`, `filters`, `reviews` cursor tamper, `400 INVALID_JSON`, `404 NOT_FOUND`) and verify clean run across isolated `:memory:`/temp SQLite DBs.

@@ -164,5 +164,21 @@ describe('FR-8, NFR-1 & NFR-2: auth endpoints and JWT lifecycle', () => {
       .set('Authorization', `Bearer ${expiredToken}`);
     expect(expiredRes.status).toBe(401);
     expect(expiredRes.body.error.code).toBe('TOKEN_EXPIRED');
+
+    const wrongSecretToken = jwt.sign({ sub: String(userId) }, 'different-secret-that-is-32-chars!!', {
+      algorithm: 'HS256',
+      expiresIn: '1h',
+    });
+    const tamperedRes = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${wrongSecretToken}`);
+    expect(tamperedRes.status).toBe(401);
+    expect(tamperedRes.body.error.code).toBe('UNAUTHORIZED');
+
+    const malformedRes = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Authorization', 'Basic abc123');
+    expect(malformedRes.status).toBe(401);
+    expect(malformedRes.body.error.code).toBe('UNAUTHORIZED');
   });
 });
