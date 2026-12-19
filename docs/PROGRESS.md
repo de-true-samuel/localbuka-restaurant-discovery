@@ -62,8 +62,10 @@
 - `T-19`: Backend full regression & edge-case sweep complete — added `dietary` OR union, wrong-secret & malformed auth header checks on `/auth/me`, and invalid `:id` check on `POST /reviews`. Verified `typecheck`, `build`, and `7` suites / `62/62` tests passing with clean worker teardown.
 - Bug fix (`DiscoveryScreen.tsx`): Added failing regression test first in `DiscoveryScreen.test.tsx` and implemented an inline error banner with `Retry` above `RestaurantList` when refresh/search fails while `items.length > 0` (keeping loaded cards visible). Frontend: `5` suites, `15/15` passing (`77/77` total).
 
+- `T-20`: Full 10-step Physical Phone + Expo Go smoke test verified and cleared on real hardware (initial load, debounced search incl. `"firewood"`, Filter Modal + active chips + Clear all, sort, infinite scroll, pull-to-refresh, offline error banner + Retry recovery, auth/draft preservation, invalid review validation, live review creation, cross-screen rating sync, reload persistence). **Milestone 5 complete.**
+
 ## In Progress
-- None — ready for `T-20` (frontend regression check + 10-step Physical Phone Expo Go smoke test).
+- None — ready for Milestone 6 (`T-21` final `README.md` `curl` examples + screenshots/video + `REFLECTION.md` Q6, and `T-22` cold-clone verification).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -84,8 +86,8 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-20` (full frontend suite check + **your 10-step Physical Phone Expo Go smoke test** per `docs/TESTING.md` §4 — also a great time to grab your 4–6 screenshots + 2–3 min walkthrough recording for `T-21`).
-2. Execute `T-21` (finalize `README.md` `curl` examples, screenshots + video link, and human-authored `REFLECTION.md` Q5 & Q6) and `T-22` (cold-clone verification).
+1. Execute `T-21` (add verified `curl` examples to `README.md`, embed 4–6 screenshots from `docs/screenshots/`, add 2–3 min Loom/unlisted video link, and complete `docs/REFLECTION.md` Q6).
+2. Execute `T-22` (cold-clone verification from `README.md` verbatim).
 
 ## Gotchas
 - On Android Emulator, `localhost` points to the emulator itself — use `http://10.0.2.2:4000/api/v1`.

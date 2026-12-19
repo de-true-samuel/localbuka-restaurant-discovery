@@ -299,7 +299,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Production load tests.
 - **How to verify:** `cd backend && npm test && npm run typecheck`
 
-#### `T-20`: Frontend Regression Sweep & Physical Phone (Expo Go) Smoke Test
+#### `T-20`: Frontend Regression Sweep & Physical Phone (Expo Go) Smoke Test *(Done)*
 - **Implements:** `FR-11`..`FR-15`, `NFR-5`, `NFR-6`, `NFR-9`
 - **Depends on:** `T-18`
 - **Goal:** Verify full `frontend/` test suite passes and execute the complete 10-step manual smoke test from [TESTING.md](TESTING.md) §4 on **Physical Phone + Expo Go** over host LAN IP (`OQ-1`).
@@ -370,5 +370,5 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `NFR-6` | 10s client timeout + request cancellation | `T-04`, `T-10` | `frontend/src/services/apiClient.ts`, `hooks/useRestaurantsDiscovery.ts` | `apiClient.test.ts`, `DiscoveryScreen.test.tsx` | Done |
 | `NFR-7` | Indexed keyset pagination + memoized cards | `T-02`, `T-07`, `T-09` | `schema.sql`, `RestaurantCard.tsx` | `schema.test.ts` | In Progress (`T-02` done) |
 | `NFR-8` | Baseline accessibility, >= 44pt targets & contrast | `T-07`, `T-11`, `T-16`–`T-18` | `frontend/src/components/*.tsx` | Component review | Done |
-| `NFR-9` | Physical Phone (Expo Go) & networking matrix | `T-04`, `T-20`, `T-21` | `README.md`, `frontend/src/config/env.ts` | On-device smoke test | In Progress (Walking skeleton verified on device; full smoke test in `T-20`) |
+| `NFR-9` | Physical Phone (Expo Go) & networking matrix | `T-04`, `T-20`, `T-21` | `README.md`, `frontend/src/config/env.ts` | On-device smoke test | Done (all 10 steps verified on device) |
 | `NFR-10` | UTC ISO-8601 timestamps & SQL portability | `T-02` | `backend/src/db/schema.sql` | `schema.test.ts` | Done |
