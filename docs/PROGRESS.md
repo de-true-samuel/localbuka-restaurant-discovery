@@ -29,8 +29,10 @@
 - Physical Phone + Expo Go walking skeleton verified on real hardware (`http://10.200.99.219:4000/api/v1/health` responds cleanly; `exp://10.200.99.219:8081` loads with no SDK mismatch).
 - `T-05a`: Deterministic seed catalog (`backend/src/db/seedData.ts` — 55 unique Nigerian restaurants, 7 cuisines >= 6 each, 6 dietary options, tier counts 15/18/14/8, 41 open / 14 closed, deliberate ties at `4.5` rating and `30` min delivery, 4 zero-review spots, 4 unique description-only keywords, valid `asset://` keys incl. `asset://default`, 3 password-free reviewer profiles) and `backend/tests/seedData.test.ts` (6/6 passing; 16/16 backend tests total).
 
+- `T-05b`: Idempotent seed runner (`backend/src/db/seed.ts` reading `DEMO_USER_PASSWORD` from `backend/.env`, `bcryptjs` cost 10, random passwords for other 2 reviewers, single-transaction aggregate recompute), `createSeededTestDb()` helper, and `backend/tests/seed.test.ts` (3/3 passing; 19/19 backend tests total). Verified `npm run seed` twice on local `./data/localbuka.sqlite` (`55` restaurants, `7` cuisines, `6` dietary options, `3` users, `100` reviews — identical on both runs).
+
 ## In Progress
-- None — ready to start `T-05b` (idempotent seed runner & local-dev reviewer accounts).
+- None — ready to start `T-06` (restaurants repository & basic list API slice).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -51,8 +53,8 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-05b` (idempotent seed runner `backend/src/db/seed.ts` using `DEMO_USER_PASSWORD` from `.env`).
-2. Execute `T-06` (restaurants repository & list API) and `T-07` (live Discovery list + 8 local category assets).
+1. Execute `T-06` (restaurants repository `snake_case` → `camelCase` mapper & basic `GET /api/v1/restaurants` list slice).
+2. Execute `T-07` (live Discovery list + 8 locally bundled category image assets in `frontend/assets/`).
 3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 
 ## Gotchas

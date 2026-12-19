@@ -90,7 +90,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** DB insertion runner, hashing, API endpoints.
 - **How to verify:** `cd backend && npm run typecheck`
 
-#### `T-05b`: Idempotent Seed Runner & Local-Dev Reviewer Accounts
+#### `T-05b`: Idempotent Seed Runner & Local-Dev Reviewer Accounts *(Done)*
 - **Implements:** `FR-1`, `NFR-1`, `NFR-4`
 - **Depends on:** `T-05a`
 - **Goal:** Implement `backend/src/db/seed.ts` to idempotently insert cuisines, dietary options, 55 restaurants, join mappings, 3 `bcryptjs`-hashed reviewer accounts (including `demo@localbuka.test` with password from `env.DEMO_USER_PASSWORD`, `OQ-8`), and reviews inside a transaction, then recompute exact `rating` and `review_count` aggregates.
@@ -347,7 +347,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 
 | Req ID | Summary | Task(s) | Planned Code Path(s) | Test Suite(s) | Status |
 | --- | --- | --- | --- | --- | --- |
-| `FR-1` | Schema & idempotent seed (55 restaurants) | `T-02`, `T-05a`, `T-05b` | `backend/src/db/{schema.sql,migrate.ts,seedData.ts,seed.ts}` | `schema.test.ts`, `seedData.test.ts`, `testDb.ts`, `restaurants.test.ts` | In Progress (`T-02`, `T-05a` done) |
+| `FR-1` | Schema & idempotent seed (55 restaurants) | `T-02`, `T-05a`, `T-05b` | `backend/src/db/{schema.sql,migrate.ts,seedData.ts,seed.ts}` | `schema.test.ts`, `seedData.test.ts`, `seed.test.ts` | Done |
 | `FR-2` | `GET /api/v1/health` | `T-03` | `backend/src/routes/health.routes.ts`, `controllers/health.controller.ts` | `health.test.ts` | Done |
 | `FR-3` | `GET /api/v1/filters` | `T-08` | `backend/src/routes/restaurants.routes.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
 | `FR-4` | Search (name, cuisine, description, escaped `LIKE`) | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
@@ -362,7 +362,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `FR-13` | Detail screen + cross-screen rating sync | `T-17`, `T-18` | `frontend/src/screens/RestaurantDetailScreen.tsx`, `hooks/useRestaurantDetail.ts` | Manual smoke test | Pending |
 | `FR-14` | ReviewForm validation & `401` draft preservation | `T-18` | `frontend/src/components/ReviewForm.tsx` | `ReviewForm.test.tsx` | Pending |
 | `FR-15` | AuthModal & session restore lifecycle | `T-16` | `frontend/src/context/AuthContext.tsx`, `screens/AuthModalScreen.tsx` | Manual smoke test | Pending |
-| `NFR-1` | `bcryptjs` password hashing | `T-05b`, `T-14a`, `T-14b` | `backend/src/services/auth.service.ts`, `db/seed.ts` | `auth.test.ts` | Pending |
+| `NFR-1` | `bcryptjs` password hashing | `T-05b`, `T-14a`, `T-14b` | `backend/src/services/auth.service.ts`, `db/seed.ts` | `seed.test.ts`, `auth.test.ts` | In Progress (`T-05b` done) |
 | `NFR-2` | `HS256` pinned JWT, fail-fast secret >= 32 | `T-01`, `T-14a`, `T-14b`, `T-16` | `backend/src/config/env.ts`, `services/auth.service.ts` | `auth.test.ts` | In Progress (`T-01` done) |
 | `NFR-3` | Parameterized SQL + JWT `sub` isolation | `T-06`, `T-09`, `T-13`, `T-15` | `backend/src/repositories/*.ts` | `restaurants.test.ts`, `reviews.test.ts` | Pending |
 | `NFR-4` | No committed secrets/DBs, safe logging | `T-01`, `T-03`, `T-05b`, `T-22` | `.gitignore`, `backend/src/utils/logger.ts` | `git ls-files` check | In Progress (`T-01` done) |
