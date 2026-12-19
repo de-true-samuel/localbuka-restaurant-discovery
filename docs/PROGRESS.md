@@ -18,8 +18,10 @@
   - `docs/LEARNING.md` (template)
   - `docs/decisions/README.md` + `ADR-001` through `ADR-008`
 
+- `T-01`: Backend package & config scaffold complete (`backend/package.json`, `package-lock.json`, `tsconfig.json`, `jest.config.ts`, `tests/helpers/jestEnv.ts`, `src/config/env.ts`, `src/utils/errors.ts`, `src/utils/logger.ts`). Verified `better-sqlite3@13.2.0` prebuilt binary loads on Node `v24.13.1`, `tsc --noEmit`, `npm run build`, `npm test`, env fail-fast, and logger secret redaction.
+
 ## In Progress
-- None — ready to start Milestone 1 (`T-01`).
+- None — ready to start `T-02` (SQLite connection, canonical schema & migration script).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -37,11 +39,13 @@
 - Resolved (`2026-12-19`): `OQ-1` (Physical Phone + Expo Go), `OQ-2` (8 locally bundled category assets), `OQ-3` (4–6 embedded screenshots + 2–3 min video link), `OQ-8` (`demo@localbuka.test` + `DEMO_USER_PASSWORD` in `.env`).
 - Still open (non-blocking defaults documented in `docs/PROBLEM.md` §6): `OQ-4`, `OQ-5`, `OQ-6`, `OQ-7`.
 - `docs/REFLECTION.md` Q5 and Q6 require real human-authored entries after implementation.
-- No `package.json` files or application code exist yet.
+- `backend/.env` must be created locally from `backend/.env.example` (with a >= 32-char `JWT_SECRET` and local `DEMO_USER_PASSWORD`) before running `npm run dev` or `npm run seed`.
+- `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies (`express`, `zod`, `better-sqlite3`, `helmet`, `cors`, `dotenv`, `bcryptjs`, `jsonwebtoken`).
 
 ## Next Steps
-1. Start Milestone 1 (Walking Skeleton): execute `T-01` (Backend package & config scaffold), then `T-02` (SQLite schema/migrate), `T-03` (Express + real DB `/health`), `T-04` (Expo Go scaffold + `apiClient`).
-2. Update task statuses in `docs/PLAN.md` and this log after each completed task.
+1. Execute `T-02` (SQLite connection, canonical schema, `migrate.ts`, `testDb.ts`).
+2. Execute `T-03` (Express app, middleware pipeline, real DB `/health`), then `T-04` (Expo Go scaffold + `apiClient`).
+3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 
 ## Gotchas
 - On Android Emulator, `localhost` points to the emulator itself — use `http://10.0.2.2:4000/api/v1`.
