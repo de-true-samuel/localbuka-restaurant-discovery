@@ -7,10 +7,12 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { AuthModalScreen } from '../screens/AuthModalScreen';
 import { DiscoveryScreen } from '../screens/DiscoveryScreen';
+import { RestaurantDetailScreen } from '../screens/RestaurantDetailScreen';
 import { colors, layout, radii, spacing, typography } from '../theme/tokens';
 
 export type RootStackParamList = {
   Discovery: undefined;
+  RestaurantDetail: { restaurantId: number };
   AuthModal: { reason?: 'session_expired' | 'review_required' } | undefined;
 };
 
@@ -46,7 +48,20 @@ function DiscoveryRoute({ navigation }: NativeStackScreenProps<RootStackParamLis
     </Pressable>
   );
 
-  return <DiscoveryScreen authSlot={authSlot} />;
+  return (
+    <DiscoveryScreen
+      authSlot={authSlot}
+      onPressRestaurant={(restaurant) =>
+        navigation.navigate('RestaurantDetail', { restaurantId: restaurant.id })
+      }
+    />
+  );
+}
+
+function RestaurantDetailRoute({
+  route,
+}: NativeStackScreenProps<RootStackParamList, 'RestaurantDetail'>) {
+  return <RestaurantDetailScreen restaurantId={route.params.restaurantId} />;
 }
 
 export function RootNavigator() {
@@ -65,6 +80,11 @@ export function RootNavigator() {
           name="Discovery"
           component={DiscoveryRoute}
           options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="RestaurantDetail"
+          component={RestaurantDetailRoute}
+          options={{ title: 'Restaurant Details' }}
         />
         <Stack.Screen
           name="AuthModal"

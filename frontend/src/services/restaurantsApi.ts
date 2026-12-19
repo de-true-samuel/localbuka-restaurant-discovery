@@ -1,5 +1,11 @@
 import { apiRequest } from './apiClient';
-import type { FilterOptionsResponse, PageInfo, RestaurantSummary } from '../types/api';
+import type {
+  FilterOptionsResponse,
+  PageInfo,
+  RestaurantDetail,
+  RestaurantSummary,
+  Review,
+} from '../types/api';
 import {
   buildRestaurantsQueryString,
   EMPTY_FILTERS,
@@ -38,4 +44,30 @@ export async function fetchFilterOptions(
   return apiRequest<FilterOptionsResponse>('/filters', {
     signal: options.signal,
   });
+}
+
+export async function fetchRestaurantDetail(
+  restaurantId: number,
+  options: RequestControlOptions = {},
+): Promise<RestaurantDetail> {
+  return apiRequest<RestaurantDetail>(`/restaurants/${restaurantId}`, {
+    signal: options.signal,
+  });
+}
+
+export interface ReviewsListResponse {
+  data: Review[];
+  pageInfo: PageInfo;
+}
+
+export async function fetchRestaurantReviews(
+  restaurantId: number,
+  options: RequestControlOptions & { limit?: number; cursor?: string | null } = {},
+): Promise<ReviewsListResponse> {
+  const limit = options.limit ?? 20;
+  const cursorPart = options.cursor ? `&cursor=${encodeURIComponent(options.cursor)}` : '';
+  return apiRequest<ReviewsListResponse>(
+    `/restaurants/${restaurantId}/reviews?limit=${limit}${cursorPart}`,
+    { signal: options.signal },
+  );
 }

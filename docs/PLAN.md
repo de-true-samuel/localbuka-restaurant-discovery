@@ -261,7 +261,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Review submission UI.
 - **How to verify:** Sign up, reload app, verify persistence, log out, log in (in Expo Go).
 
-#### `T-17`: Frontend `RestaurantDetailScreen`, `ReviewList` & `useRestaurantDetail`
+#### `T-17`: Frontend `RestaurantDetailScreen`, `ReviewList` & `useRestaurantDetail` *(Done)*
 - **Implements:** `FR-13`, `NFR-8`
 - **Depends on:** `T-12`, `T-13`
 - **Goal:** Implement `useRestaurantDetail(restaurantId)`, `ReviewList` (independent loading/empty/error states), and `RestaurantDetailScreen` displaying full metadata, hero image fallback, badges, and reviews.
