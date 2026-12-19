@@ -171,7 +171,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Filter modal/chips components.
 - **How to verify:** `cd frontend && npm test -- useDebounce`
 
-#### `T-11`: Discovery Search Header, Filter Controls, Modal & Active Chips
+#### `T-11`: Discovery Search Header, Filter Controls, Modal & Active Chips *(Done)*
 - **Implements:** `FR-11`, `NFR-8`
 - **Depends on:** `T-10`
 - **Goal:** Build `SearchHeader`, `FilterControlsBar`, `FilterModal` (draft-vs-apply + Reset/Apply), and `ActiveFilterChips` (removable chips + Clear All) with baseline accessibility labels.

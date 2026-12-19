@@ -41,8 +41,10 @@
 
 - `T-10`: TDD `useDebounce` (`__tests__/useDebounce.test.ts` red → green), `utils/queryParams.ts`, extended `services/restaurantsApi.ts` (`fetchFilterOptions` + parameterized `fetchRestaurants`), `hooks/useFilterOptions.ts`, and `hooks/useRestaurantsDiscovery.ts` (`AbortController` cancellation, `isFetchingNextRef` lock, `id`-dedupe, refresh, page-2+ error retention, summary patch helper for cross-screen sync). Updated `DiscoveryScreen.tsx` call signature. Frontend: `3` suites, `7/7` passing; `typecheck` green.
 
+- `T-11`: Added `SearchHeader.tsx`, `FilterControlsBar.tsx`, `FilterModal.tsx` (draft-vs-apply, Reset, live `/filters` options), and `ActiveFilterChips.tsx` (removable chips + Clear all), all with `>= 44pt` tap targets and baseline accessibility labels/roles. Frontend `typecheck` and `7/7` tests green.
+
 ## In Progress
-- None — ready to start `T-11` (`SearchHeader`, `FilterControlsBar`, `FilterModal`, `ActiveFilterChips`).
+- None — ready to start `T-12` (TDD `DiscoveryScreen.test.tsx` + wire complete Discovery screen w/ infinite scroll, pull-to-refresh, and retry footer).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -63,8 +65,8 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-11` (`SearchHeader`, `FilterControlsBar`, `FilterModal`, `ActiveFilterChips` w/ draft-vs-apply and >= 44pt targets).
-2. Execute `T-12` (TDD `DiscoveryScreen.test.tsx` + wire complete Discovery screen w/ infinite scroll, pull-to-refresh, retry footer).
+1. Execute `T-12` (TDD `DiscoveryScreen.test.tsx` + wire complete Discovery screen w/ infinite scroll, pull-to-refresh, retry footer, and EmptyView Clear All Filters).
+2. Execute `T-13` (backend `GET /api/v1/restaurants/:id` & paginated `/reviews`).
 3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 
 ## Gotchas
