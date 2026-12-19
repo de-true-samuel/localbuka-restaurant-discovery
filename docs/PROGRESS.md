@@ -67,8 +67,10 @@
 - `docs/REFLECTION.md` completed (Q1–Q6 finalized, including real debugging story Q5 and author-supplied Q6).
 - `README.md` finalized with exact setup/test commands, live `curl` examples (incl. `400`/`401`/`404` envelopes), and `demo@localbuka.test` fixture note.
 
+- `T-21`: Embedded all 6 screenshots (`docs/screenshots/01-discovery.jpg`–`06-review-submitted.jpg`) and YouTube walkthrough video link (`https://youtu.be/xxXPlsKiDnA`) in `README.md`, finalized `curl` examples, and completed `docs/REFLECTION.md` (Q1–Q6).
+
 ## In Progress
-- `T-21`: Waiting on 4–6 screenshots in `docs/screenshots/` + 2–3 min Loom/unlisted walkthrough video link to embed in `README.md`.
+- None — ready for final task `T-22` (cold-clone verification).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -89,8 +91,7 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Drop 4–6 screenshots in `docs/screenshots/` and share the 2–3 min Loom/unlisted video link to finish `T-21`.
-2. Execute `T-22` (cold-clone verification from `README.md` verbatim).
+1. Execute `T-22` (cold-clone verification verbatim from `README.md` + final submission checklist in `docs/OPERATIONS.md` §5).
 
 ## Gotchas
 - On Android Emulator, `localhost` points to the emulator itself — use `http://10.0.2.2:4000/api/v1`.

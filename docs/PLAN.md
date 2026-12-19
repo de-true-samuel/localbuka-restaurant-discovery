@@ -312,7 +312,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 
 ### Milestone 6: Final Documentation & Cold-Clone Verification
 
-#### `T-21`: Finalize `README.md` (Screenshots, Video, `curl`, Demo Account) & `REFLECTION.md`
+#### `T-21`: Finalize `README.md` (Screenshots, Video, `curl`, Demo Account) & `REFLECTION.md` *(Done)*
 - **Implements:** Deliverables (Assessment 15%)
 - **Depends on:** `T-19`, `T-20`
 - **Goal:** Capture and embed **4–6 crisp screenshots** directly in `README.md` (Discovery, Active Filter Chips, Empty/Error Retry state, Detail + Reviews, Submit Review/Auth) plus a link to a **2–3 minute Loom/unlisted screen recording** right below them (`OQ-3`). Populate verified `curl` examples (and optional `docs/postman_collection.json` per `OQ-7`) and local-dev fixture `demo@localbuka.test` note (`OQ-8`). Prompt human author to complete `REFLECTION.md` Q5 & Q6.

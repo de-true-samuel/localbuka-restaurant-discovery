@@ -191,7 +191,15 @@ curl http://localhost:4000/api/v1/restaurants/999999
 
 ## Screenshots & Walkthrough Video
 
-*Add 4–6 screenshots under `docs/screenshots/` (Discovery, Active Filter Chips, Empty/Error Retry state, Detail + Reviews, Submit Review/Auth) and link the 2–3 minute Loom/unlisted screen recording below before final submission.*
+| Discovery | Active Filter Chips | Offline Error Banner & Retry |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/01-discovery.jpg" alt="Discovery screen with live Nigerian restaurants" width="240" /> | <img src="docs/screenshots/02-active-filters.jpg" alt="Active filter chips and filtered restaurant results" width="240" /> | <img src="docs/screenshots/03-offline-error.jpg" alt="Inline offline error banner with Retry keeping loaded list visible" width="240" /> |
+
+| Restaurant Detail & Reviews | Auth Modal | Submitted Review & Updated Rating |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/04-detail-reviews.jpg" alt="Restaurant detail screen with metadata and reviews" width="240" /> | <img src="docs/screenshots/05-auth-modal.jpg" alt="Sign in and sign up modal" width="240" /> | <img src="docs/screenshots/06-review-submitted.jpg" alt="Review posted with immediate list and rating update" width="240" /> |
+
+**2–3 Minute Walkthrough Video:** [Watch the LocalBuka Restaurant Discovery Demo on YouTube](https://youtu.be/xxXPlsKiDnA)
 
 ## Written Reflection
 
