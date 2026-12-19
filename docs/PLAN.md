@@ -211,7 +211,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Posting reviews, auth.
 - **How to verify:** `curl` valid, missing, invalid ID, and 0-review restaurant.
 
-#### `T-14a`: Backend Users Repo, Auth Service & Zod Schemas
+#### `T-14a`: Backend Users Repo, Auth Service & Zod Schemas *(Done)*
 - **Implements:** `FR-8`, `NFR-1`, `NFR-2`
 - **Depends on:** `T-02`
 - **Goal:** Implement `users.repo.ts`, `auth.service.ts` (`bcryptjs` cost 10, `HS256` pinned JWT), and `auth.schema.ts` (`displayName` trimmed *before* `2..60` check, `email` trimmed/lowercased, password `8..72`).

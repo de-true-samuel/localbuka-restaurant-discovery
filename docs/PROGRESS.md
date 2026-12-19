@@ -47,8 +47,10 @@
 
 - `T-13`: Implemented `GET /api/v1/restaurants/:id` and paginated `GET /api/v1/restaurants/:id/reviews` (public `{ id, displayName }` author projection, Base64URL `{ v, createdAt, id }` cursor encode/decode, `400 INVALID_CURSOR`, `404 RESTAURANT_NOT_FOUND`, `400 VALIDATION_ERROR` for invalid IDs). Backend: `5` suites, `46/46` passing; `typecheck` & `build` green.
 
+- `T-14a`: Added `UserDto`/`AuthResponse` (`types/api.ts`), `validators/auth.schema.ts` (`displayName` trimmed before `2..60`, `email` trimmed/lowercased, `password` `8..72`), `repositories/users.repo.ts`, and `services/auth.service.ts` (`bcryptjs` cost 10, `HS256` pinned JWT sign/verify, `TOKEN_EXPIRED` vs `UNAUTHORIZED`, generic `INVALID_CREDENTIALS`). `typecheck` & `build` green.
+
 ## In Progress
-- None — ready to start `T-14a` (backend users repository, auth service, and Zod schemas).
+- None — ready to start `T-14b` (backend auth routes, `requireAuth` middleware, and TDD `auth.test.ts`).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -69,7 +71,7 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-14a` (`users.repo.ts`, `auth.service.ts` w/ `bcryptjs` cost 10 & `HS256` JWT, `auth.schema.ts`) and `T-14b` (routes, `requireAuth` middleware, TDD `auth.test.ts`).
+1. Execute `T-14b` (TDD `auth.test.ts`, `auth.controller.ts`, `auth.routes.ts`, `middleware/auth.ts`, mounted at `/api/v1/auth`).
 2. Execute `T-15` (TDD `POST /api/v1/restaurants/:id/reviews` w/ atomic rating/count transaction).
 3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 

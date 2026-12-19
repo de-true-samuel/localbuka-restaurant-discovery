@@ -61,3 +61,15 @@ export interface ReviewDto {
   author: ReviewAuthor;
   createdAt: string;
 }
+
+export interface UserDto {
+  id: number;
+  displayName: string;
+  email: string;
+  createdAt: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: UserDto;
+}
