@@ -20,8 +20,10 @@
 
 - `T-01`: Backend package & config scaffold complete (`backend/package.json`, `package-lock.json`, `tsconfig.json`, `jest.config.ts`, `tests/helpers/jestEnv.ts`, `src/config/env.ts`, `src/utils/errors.ts`, `src/utils/logger.ts`). Verified `better-sqlite3@13.2.0` prebuilt binary loads on Node `v24.13.1`, `tsc --noEmit`, `npm run build`, `npm test`, env fail-fast, and logger secret redaction.
 
+- `T-02`: SQLite connection (`WAL`, `foreign_keys = ON`), canonical `schema.sql` (7 tables, `CHECK` constraints, 8 indexes), idempotent `migrate.ts` (independent of `JWT_SECRET`), `schema.sql` copy in `build`, `tests/helpers/testDb.ts`, and `tests/schema.test.ts` (5/5 passing). Fixed `jest.config.ts` transform `types` so `ts-jest` loads `@types/jest` alongside `node`.
+
 ## In Progress
-- None — ready to start `T-02` (SQLite connection, canonical schema & migration script).
+- None — ready to start `T-03` (Express app, middleware pipeline & real `/health`).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -43,8 +45,8 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies (`express`, `zod`, `better-sqlite3`, `helmet`, `cors`, `dotenv`, `bcryptjs`, `jsonwebtoken`).
 
 ## Next Steps
-1. Execute `T-02` (SQLite connection, canonical schema, `migrate.ts`, `testDb.ts`).
-2. Execute `T-03` (Express app, middleware pipeline, real DB `/health`), then `T-04` (Expo Go scaffold + `apiClient`).
+1. Execute `T-03` (Express app, middleware pipeline, real DB `/health`).
+2. Execute `T-04` (Expo Go scaffold + `apiClient`).
 3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 
 ## Gotchas

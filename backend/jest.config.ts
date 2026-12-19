@@ -8,6 +8,9 @@ const config: Config = {
   clearMocks: true,
   verbose: true,
   setupFiles: ['<rootDir>/tests/helpers/jestEnv.ts'],
+  transform: {
+    '^.+\\.ts$': ['ts-jest', { tsconfig: { types: ['node', 'jest'] } }],
+  },
 };
 
 export default config;
