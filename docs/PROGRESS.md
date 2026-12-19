@@ -53,8 +53,10 @@
 
 - `T-15`: TDD `reviews.test.ts` (11/11 red → green), `validators/reviews.schema.ts`, transactional `createWithAggregateUpdate()` in `reviews.repo.ts`, `services/reviews.service.ts`, `controllers/reviews.controller.ts`, mounted `POST /api/v1/restaurants/:id/reviews` protected by `requireAuth`. **Backend MVP API is feature-complete:** `7` suites, `62/62` passing; `typecheck` & `build` green.
 
+- `T-16`: Installed `expo-secure-store` (SDK 58), added `services/tokenStorage.ts` (`SecureStore` native / `localStorage` web only), `services/authApi.ts`, `context/AuthContext.tsx` (mount `/auth/me` restore, silent `401` clear, `handleUnauthorized()`), `screens/AuthModalScreen.tsx` (Log In / Sign Up toggle, reason banners, `KeyboardAvoidingView`), wired `AuthProvider` in `App.tsx`, and added `AuthModal` route + compact Discovery auth pill in `RootNavigator.tsx`. Frontend `typecheck` & `10/10` tests green.
+
 ## In Progress
-- None — ready to start `T-16` (frontend `tokenStorage`, `AuthContext`, `AuthModalScreen`).
+- None — ready to start `T-17` (`useRestaurantDetail`, `ReviewList`, and `RestaurantDetailScreen`).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -75,9 +77,9 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-16` (`expo-secure-store`, `tokenStorage.ts`, `authApi.ts`, `AuthContext.tsx`, `AuthModalScreen.tsx`).
-2. Execute `T-17` (`useRestaurantDetail`, `ReviewList`, `RestaurantDetailScreen`).
-3. Execute `T-18` (`ReviewForm` TDD + draft preservation + cross-screen rating sync).
+1. Execute `T-17` (`useRestaurantDetail`, `ReviewList`, `RestaurantDetailScreen`, and wire card press navigation from Discovery).
+2. Execute `T-18` (TDD `ReviewForm.test.tsx`, `ReviewForm.tsx`, draft preservation across `401 TOKEN_EXPIRED`, and cross-screen rating sync).
+3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 
 ## Gotchas
 - On Android Emulator, `localhost` points to the emulator itself — use `http://10.0.2.2:4000/api/v1`.

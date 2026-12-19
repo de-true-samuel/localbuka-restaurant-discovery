@@ -1,18 +1,21 @@
 import { StatusBar } from 'expo-status-bar';
 import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider } from './src/context/AuthContext';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { colors, layout } from './src/theme/tokens';
 
 export default function App() {
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
-      <View style={styles.root}>
-        <View style={styles.frame}>
-          <RootNavigator />
+      <AuthProvider>
+        <StatusBar style="dark" />
+        <View style={styles.root}>
+          <View style={styles.frame}>
+            <RootNavigator />
+          </View>
         </View>
-      </View>
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }

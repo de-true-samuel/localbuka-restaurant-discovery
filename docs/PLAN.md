@@ -249,7 +249,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Frontend form.
 - **How to verify:** `cd backend && npm test -- reviews`
 
-#### `T-16`: Frontend `tokenStorage`, `AuthContext` & `AuthModalScreen`
+#### `T-16`: Frontend `tokenStorage`, `AuthContext` & `AuthModalScreen` *(Done)*
 - **Implements:** `FR-15`, `NFR-2`, `NFR-8`
 - **Depends on:** `T-04`, `T-14b`
 - **Goal:** Implement `tokenStorage.ts` (`expo-secure-store` native, `localStorage` web only), `authApi.ts`, `AuthContext.tsx` (mount restore via `/auth/me`, silent `401` clear, `handleUnauthorized()`), and `AuthModalScreen.tsx` (login/signup toggle, reason banner).
@@ -361,7 +361,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `FR-12` | Virtualized list + loading/empty/error/retry | `T-07`, `T-10`, `T-12` | `frontend/src/components/{RestaurantList,RestaurantCard,StateViews}.tsx` | `images.test.ts`, `DiscoveryScreen.test.tsx` | Done |
 | `FR-13` | Detail screen + cross-screen rating sync | `T-17`, `T-18` | `frontend/src/screens/RestaurantDetailScreen.tsx`, `hooks/useRestaurantDetail.ts` | Manual smoke test | Pending |
 | `FR-14` | ReviewForm validation & `401` draft preservation | `T-18` | `frontend/src/components/ReviewForm.tsx` | `ReviewForm.test.tsx` | Pending |
-| `FR-15` | AuthModal & session restore lifecycle | `T-16` | `frontend/src/context/AuthContext.tsx`, `screens/AuthModalScreen.tsx` | Manual smoke test | Pending |
+| `FR-15` | AuthModal & session restore lifecycle | `T-16` | `frontend/src/context/AuthContext.tsx`, `screens/AuthModalScreen.tsx` | Manual smoke test | Done |
 | `NFR-1` | `bcryptjs` password hashing | `T-05b`, `T-14a`, `T-14b` | `backend/src/services/auth.service.ts`, `db/seed.ts` | `seed.test.ts`, `auth.test.ts` | Done |
 | `NFR-2` | `HS256` pinned JWT, fail-fast secret >= 32 | `T-01`, `T-14a`, `T-14b`, `T-16` | `backend/src/config/env.ts`, `services/auth.service.ts` | `auth.test.ts` | Done |
 | `NFR-3` | Parameterized SQL + JWT `sub` isolation | `T-06`, `T-09`, `T-13`, `T-15` | `backend/src/repositories/*.ts` | `restaurants.test.ts`, `reviews.test.ts` | Done |
