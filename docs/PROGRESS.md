@@ -22,8 +22,10 @@
 
 - `T-02`: SQLite connection (`WAL`, `foreign_keys = ON`), canonical `schema.sql` (7 tables, `CHECK` constraints, 8 indexes), idempotent `migrate.ts` (independent of `JWT_SECRET`), `schema.sql` copy in `build`, `tests/helpers/testDb.ts`, and `tests/schema.test.ts` (5/5 passing). Fixed `jest.config.ts` transform `types` so `ts-jest` loads `@types/jest` alongside `node`.
 
+- `T-03`: Express app (`createApp` exported without `app.listen`), `server.ts` (bound to `0.0.0.0` for LAN/Expo Go, graceful shutdown), `requestId` middleware + safe structured request logging, `helmet`, `cors` allowlist, `100kb` JSON limit, uniform `errorHandler` + `notFoundHandler`, real DB `GET /api/v1/health`, and `tests/health.test.ts` (5/5 passing; 10/10 total). Live server verified against local `backend/.env`.
+
 ## In Progress
-- None — ready to start `T-03` (Express app, middleware pipeline & real `/health`).
+- None — ready to start `T-04` (Frontend Expo scaffold & `apiClient` skeleton for Physical Phone + Expo Go).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -41,12 +43,11 @@
 - Resolved (`2026-12-19`): `OQ-1` (Physical Phone + Expo Go), `OQ-2` (8 locally bundled category assets), `OQ-3` (4–6 embedded screenshots + 2–3 min video link), `OQ-8` (`demo@localbuka.test` + `DEMO_USER_PASSWORD` in `.env`).
 - Still open (non-blocking defaults documented in `docs/PROBLEM.md` §6): `OQ-4`, `OQ-5`, `OQ-6`, `OQ-7`.
 - `docs/REFLECTION.md` Q5 and Q6 require real human-authored entries after implementation.
-- `backend/.env` must be created locally from `backend/.env.example` (with a >= 32-char `JWT_SECRET` and local `DEMO_USER_PASSWORD`) before running `npm run dev` or `npm run seed`.
-- `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies (`express`, `zod`, `better-sqlite3`, `helmet`, `cors`, `dotenv`, `bcryptjs`, `jsonwebtoken`).
+- `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-03` (Express app, middleware pipeline, real DB `/health`).
-2. Execute `T-04` (Expo Go scaffold + `apiClient`).
+1. Execute `T-04` (Frontend Expo scaffold & `apiClient` configured for Physical Phone + Expo Go over host LAN IP).
+2. Execute `T-05a` / `T-05b` (seed 55 Nigerian restaurants + local demo user).
 3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 
 ## Gotchas

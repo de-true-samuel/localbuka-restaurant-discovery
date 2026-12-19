@@ -50,7 +50,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Seed data, Express routes.
 - **How to verify:** `cd backend && npm run migrate && npm run migrate`
 
-#### `T-03`: Backend Express App, Middleware Pipeline & Real `/health`
+#### `T-03`: Backend Express App, Middleware Pipeline & Real `/health` *(Done)*
 - **Implements:** `FR-2`, `FR-10`, `NFR-4`
 - **Depends on:** `T-02`
 - **Goal:** Build `app.ts` (exported for Supertest without `app.listen`), `server.ts`, middleware order (`requestId`, `helmet`, `cors`, `json 100kb`, routes, 404, global error handler), and `GET /api/v1/health` wired directly to a real SQLite ping (zero temporary stubs).
@@ -348,7 +348,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | Req ID | Summary | Task(s) | Planned Code Path(s) | Test Suite(s) | Status |
 | --- | --- | --- | --- | --- | --- |
 | `FR-1` | Schema & idempotent seed (55 restaurants) | `T-02`, `T-05a`, `T-05b` | `backend/src/db/{schema.sql,migrate.ts,seedData.ts,seed.ts}` | `schema.test.ts`, `testDb.ts`, `restaurants.test.ts` | In Progress (`T-02` done) |
-| `FR-2` | `GET /api/v1/health` | `T-03` | `backend/src/routes/health.routes.ts`, `controllers/health.controller.ts` | `restaurants.test.ts` | Pending |
+| `FR-2` | `GET /api/v1/health` | `T-03` | `backend/src/routes/health.routes.ts`, `controllers/health.controller.ts` | `health.test.ts` | Done |
 | `FR-3` | `GET /api/v1/filters` | `T-08` | `backend/src/routes/restaurants.routes.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
 | `FR-4` | Search (name, cuisine, description, escaped `LIKE`) | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
 | `FR-5` | Combinable filters + strict `openNow` | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
@@ -356,7 +356,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `FR-7` | Restaurant detail + paginated reviews | `T-13` | `backend/src/repositories/reviews.repo.ts`, `controllers/reviews.controller.ts` | `restaurants.test.ts`, `reviews.test.ts` | Pending |
 | `FR-8` | Auth (`signup`, `login`, `me`) | `T-14a`, `T-14b` | `backend/src/services/auth.service.ts`, `middleware/auth.ts` | `auth.test.ts` | Pending |
 | `FR-9` | `POST /reviews` (JWT `sub`, atomic tx) | `T-15` | `backend/src/services/reviews.service.ts`, `repositories/reviews.repo.ts` | `reviews.test.ts` | Pending |
-| `FR-10` | Uniform error envelope & input limits | `T-03`, `T-08` | `backend/src/middleware/errorHandler.ts`, `utils/errors.ts` | `restaurants.test.ts`, `auth.test.ts` | Pending |
+| `FR-10` | Uniform error envelope & input limits | `T-03`, `T-08` | `backend/src/middleware/errorHandler.ts`, `utils/errors.ts` | `health.test.ts`, `restaurants.test.ts`, `auth.test.ts` | In Progress (`T-03` done) |
 | `FR-11` | Discovery search/debounce/filters/chips/sort | `T-10`, `T-11`, `T-12` | `frontend/src/hooks/useDebounce.ts`, `components/{SearchHeader,FilterModal,ActiveFilterChips}.tsx` | `useDebounce.test.ts` | Pending |
 | `FR-12` | Virtualized list + loading/empty/error/retry | `T-07`, `T-10`, `T-12` | `frontend/src/components/{RestaurantList,RestaurantCard,StateViews}.tsx` | `DiscoveryScreen.test.tsx` | Pending |
 | `FR-13` | Detail screen + cross-screen rating sync | `T-17`, `T-18` | `frontend/src/screens/RestaurantDetailScreen.tsx`, `hooks/useRestaurantDetail.ts` | Manual smoke test | Pending |
