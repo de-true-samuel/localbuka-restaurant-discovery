@@ -158,7 +158,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Frontend hooks/UI.
 - **How to verify:** `cd backend && npm test -- restaurants`
 
-#### `T-10`: Frontend `useDebounce` *(TDD)*, `queryParams`, `useFilterOptions` & `useRestaurantsDiscovery`
+#### `T-10`: Frontend `useDebounce` *(TDD — Done)*, `queryParams`, `useFilterOptions` & `useRestaurantsDiscovery`
 - **Implements:** `FR-11`, `FR-12`, `NFR-6`
 - **Depends on:** `T-07`, `T-09`
 - **Goal:** Write failing `frontend/__tests__/useDebounce.test.ts` first, then build discovery state hook with 300ms debounce, `AbortController` request cancellation, `isFetchingNextRef` pagination lock, `id`-based deduplication, pull-to-refresh, and page-2+ error retention.
@@ -367,7 +367,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `NFR-3` | Parameterized SQL + JWT `sub` isolation | `T-06`, `T-09`, `T-13`, `T-15` | `backend/src/repositories/*.ts` | `restaurants.test.ts`, `reviews.test.ts` | In Progress (`T-06` done) |
 | `NFR-4` | No committed secrets/DBs, safe logging | `T-01`, `T-03`, `T-05b`, `T-22` | `.gitignore`, `backend/src/utils/logger.ts` | `git ls-files` check | In Progress (`T-01` done) |
 | `NFR-5` | Strict TypeScript across both packages | `T-01`, `T-04`, `T-19`, `T-20` | `tsconfig.json` (both) | `tsc --noEmit` | Done (both packages green) |
-| `NFR-6` | 10s client timeout + request cancellation | `T-04`, `T-10` | `frontend/src/services/apiClient.ts`, `hooks/useRestaurantsDiscovery.ts` | `apiClient.test.ts`, `DiscoveryScreen.test.tsx` | In Progress (`T-04` done) |
+| `NFR-6` | 10s client timeout + request cancellation | `T-04`, `T-10` | `frontend/src/services/apiClient.ts`, `hooks/useRestaurantsDiscovery.ts` | `apiClient.test.ts`, `DiscoveryScreen.test.tsx` | Done |
 | `NFR-7` | Indexed keyset pagination + memoized cards | `T-02`, `T-07`, `T-09` | `schema.sql`, `RestaurantCard.tsx` | `schema.test.ts` | In Progress (`T-02` done) |
 | `NFR-8` | Baseline accessibility, >= 44pt targets & contrast | `T-07`, `T-11`, `T-16`–`T-18` | `frontend/src/components/*.tsx` | Component review | In Progress (`T-07` done) |
 | `NFR-9` | Physical Phone (Expo Go) & networking matrix | `T-04`, `T-20`, `T-21` | `README.md`, `frontend/src/config/env.ts` | On-device smoke test | In Progress (Walking skeleton verified on device; full smoke test in `T-20`) |

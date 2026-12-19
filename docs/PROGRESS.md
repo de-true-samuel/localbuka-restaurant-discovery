@@ -39,8 +39,10 @@
 
 - `T-09`: TDD full discovery engine — `utils/cursor.ts` (canonical SHA-256 `filterHash`, Base64URL cursor encode/decode, `escapeLikePattern`), parameterized `EXISTS` SQL builder in `restaurants.repo.ts` (3-field search, OR-within/AND-across filters, all 6 sort/order comparators w/ `id ASC` tie-breaker), wired through `service.list(query)` and `controller.list`. Verified 23/23 tests in `restaurants.test.ts` (incl. 55-row `limit=5` cursor traversal w/ zero duplicates/skips and `INVALID_CURSOR` checks).
 
+- `T-10`: TDD `useDebounce` (`__tests__/useDebounce.test.ts` red → green), `utils/queryParams.ts`, extended `services/restaurantsApi.ts` (`fetchFilterOptions` + parameterized `fetchRestaurants`), `hooks/useFilterOptions.ts`, and `hooks/useRestaurantsDiscovery.ts` (`AbortController` cancellation, `isFetchingNextRef` lock, `id`-dedupe, refresh, page-2+ error retention, summary patch helper for cross-screen sync). Updated `DiscoveryScreen.tsx` call signature. Frontend: `3` suites, `7/7` passing; `typecheck` green.
+
 ## In Progress
-- None — ready to start `T-10` (Frontend `useDebounce` TDD, `queryParams.ts`, `useFilterOptions`, `useRestaurantsDiscovery`).
+- None — ready to start `T-11` (`SearchHeader`, `FilterControlsBar`, `FilterModal`, `ActiveFilterChips`).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -61,8 +63,8 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-10` (`useDebounce` TDD, `queryParams.ts`, `useFilterOptions`, `useRestaurantsDiscovery` w/ `AbortController`, pagination lock, dedupe, refresh, and page-2+ error retention).
-2. Execute `T-11` (`SearchHeader`, `FilterControlsBar`, `FilterModal`, `ActiveFilterChips`).
+1. Execute `T-11` (`SearchHeader`, `FilterControlsBar`, `FilterModal`, `ActiveFilterChips` w/ draft-vs-apply and >= 44pt targets).
+2. Execute `T-12` (TDD `DiscoveryScreen.test.tsx` + wire complete Discovery screen w/ infinite scroll, pull-to-refresh, retry footer).
 3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 
 ## Gotchas

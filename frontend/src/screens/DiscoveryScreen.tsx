@@ -16,7 +16,7 @@ export function DiscoveryScreen() {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const response = await fetchRestaurants({ signal });
+      const response = await fetchRestaurants({}, { signal });
       setItems(response.data);
     } catch (err) {
       if (signal?.aborted) {
