@@ -17,6 +17,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | **M4** | Auth, Detail & Reviews (detail/reviews API, signup/login/me, AuthModal, ReviewForm + sync + TDD tests) | `T-13`–`T-18` | 4:00–5:45 |
 | **M5** | Regression Sweep & Physical Phone (Expo Go) Verification | `T-19`–`T-20` | 5:45–6:45 |
 | **M6** | Final Documentation, Screenshots/Video & Cold-Clone Verification | `T-21`–`T-22` | 6:45–8:00 |
+| **M7** | Post-MVP Bonus Features (Rate Limiting, A11y, Offline Cache, Distance Sort, Render Deploy) | `B-00`–`B-05` | Post-MVP |
 
 ---
 
@@ -329,6 +330,54 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 
 ---
 
+### Milestone 7: Post-MVP Bonus Features (`B-00`–`B-05`)
+
+*All MVP tasks (`T-01`–`T-22`) are complete and verified. Bonus tasks execute strictly one at a time with a pre-code check before each task.*
+
+#### `B-00`: Bonus Documentation, Specs & ADRs *(Done)*
+- **Implements:** Planning & Architecture for `FR-B1`–`FR-B5`
+- **Depends on:** `T-22`
+- **Goal:** Document requirements (`FR-B1`–`FR-B5`), API/schema/cache/geo/deploy contracts, bonus test matrices, task definitions, traceability rows, and `ADR-009`–`ADR-013` before writing any bonus code.
+- **Files touched:** `docs/{PROBLEM,SPEC,ARCHITECTURE,PLAN,TESTING,OPERATIONS,PROGRESS}.md`, `docs/decisions/README.md`, `docs/decisions/ADR-009..013-*.md`
+- **Acceptance:** Docs consistent across all requirements and decisions; zero code or dependency changes; sample JSON responses deferred to `B-05` so every example comes from live output.
+
+#### `B-01`: Tiered API Rate Limiting (`express-rate-limit`)
+- **Implements:** `FR-B1`
+- **Depends on:** `B-00`
+- **Goal:** Install `express-rate-limit` (compatible w/ Express `5.3.0`), add `TRUST_PROXY` env var (default `false`), create `backend/src/middleware/rateLimit.ts`, wire tiered limiters in `app.ts` (exempt `/health`; configurable via `createApp` options so existing tests stay unaffected), and return uniform `429 RATE_LIMITED` envelopes with `RateLimit-*` / `Retry-After` headers.
+- **Files likely touched:** `backend/package.json`, `backend/package-lock.json`, `backend/.env.example`, `backend/src/config/env.ts`, `backend/src/middleware/rateLimit.ts`, `backend/src/app.ts`, `backend/src/server.ts`, `backend/src/utils/errors.ts`, `backend/tests/rateLimit.test.ts`
+- **Acceptance:** Strict `/auth/*`, moderate `POST /reviews`, generous `GET /restaurants*` & `/filters`, `/health` exempt, uniform `429`, `TRUST_PROXY` verified, all backend suites green.
+
+#### `B-02`: Accessibility & WCAG Contrast Pass (Zero New Dependencies)
+- **Implements:** `FR-B2`
+- **Depends on:** `B-00`
+- **Goal:** Audit `frontend/src/theme/tokens.ts` and all screens/components for WCAG contrast (`>= 4.5:1` normal / `>= 3:1` large), `accessibilityRole`/`accessibilityLabel`/`accessibilityHint`/`accessibilityState`, `accessibilityLiveRegion="polite"` on dynamic banners, descriptive 1–5 star picker labels, `>= 44pt` touch targets, and dynamic font scaling resilience.
+- **Files likely touched:** `frontend/src/theme/tokens.ts`, `frontend/src/components/*.tsx`, `frontend/src/screens/*.tsx`, `frontend/__tests__/*`
+- **Acceptance:** All failing contrast pairs minimally adjusted; new RTNL assertions verify key roles/labels/states; zero existing tests weakened; `typecheck` & `test` green.
+
+#### `B-03`: Offline Support — Cached Page 1 Default Discovery
+- **Implements:** `FR-B3`
+- **Depends on:** `B-02`
+- **Goal:** Install `@react-native-async-storage/async-storage` via `npx expo install` (Expo SDK 58 compatible), create `frontend/src/services/discoveryCache.ts`, persist last successful unfiltered default page-1 result, and render cached cards with accessible `"Showing cached results (offline)"` banner + timestamp + **Retry** button on initial network/timeout failure.
+- **Files likely touched:** `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/services/discoveryCache.ts`, `frontend/src/hooks/useRestaurantsDiscovery.ts`, `frontend/src/screens/DiscoveryScreen.tsx`, `frontend/__tests__/discoveryCache.test.ts`, `frontend/__tests__/DiscoveryScreen.test.tsx`
+- **Acceptance:** Filtered/paginated fetches never overwrite default cache; corrupt entries safely ignored; unit + screen tests green.
+
+#### `B-04`: Sort by Distance (Haversine + Seed Coords + `expo-location`)
+- **Implements:** `FR-B4`
+- **Depends on:** `B-03`
+- **Goal:** Populate realistic deterministic Nigerian coordinates for **all 55** restaurants in `seedData.ts`, add pure TS `backend/src/utils/geo.ts`, extend `GET /api/v1/restaurants` with `sort=distance` + strict `lat`/`lng` validation + optional `distanceKm` + 4-decimal canonical hash + null-last tie-breaking by `id ASC`. Frontend: install `expo-location` via `npx expo install`, add `useUserLocation.ts`, `"Nearest"` sort option, formatted `distanceKm` display, and graceful permission-denied fallback.
+- **Files likely touched:** `backend/src/db/seedData.ts`, `backend/src/utils/{geo,cursor}.ts`, `backend/src/validators/restaurants.schema.ts`, `backend/src/repositories/restaurants.repo.ts`, `backend/src/services/restaurants.service.ts`, `backend/src/types/api.ts`, `backend/tests/{geo,restaurants,seedData}.test.ts`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/hooks/useUserLocation.ts`, `frontend/src/types/api.ts`, `frontend/src/utils/{format,queryParams}.ts`, `frontend/src/components/{FilterControlsBar,RestaurantCard}.tsx`, `frontend/src/screens/{DiscoveryScreen,RestaurantDetailScreen}.tsx`, `frontend/__tests__/*`
+- **Acceptance:** TDD tests for Haversine math, validation, cursor tie-breaking, null coords, and denied-location fallback all green.
+
+#### `B-05`: Free-Tier Cloud Deployment (`backend/render.yaml`) & Live Sample JSON Docs
+- **Implements:** `FR-B5`, `README.md` live JSON examples
+- **Depends on:** `B-01`, `B-04`
+- **Goal:** Create `backend/render.yaml` for Render Free Web Service (`npm ci && npm run build`; boot `npm run migrate && npm run seed && npm start`; `TRUST_PROXY=1`; `/api/v1/health` check), document ephemeral SQLite caveat + setup walkthrough for secrets in Render dashboard, and add live-verified sample JSON responses alongside `curl` examples in `README.md` (including `429 RATE_LIMITED` and `distanceKm`).
+- **Files likely touched:** `backend/render.yaml`, `README.md`, `docs/OPERATIONS.md`
+- **Acceptance:** Zero committed secrets; owner guided through Render dashboard setup; live sample JSON verified against running API.
+
+---
+
 ## 3. Execution Schedule (6–8 Hours Total)
 
 | Time Block | Tasks | Exit Gate ("Definition of Done") |
@@ -372,3 +421,8 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `NFR-8` | Baseline accessibility, >= 44pt targets & contrast | `T-07`, `T-11`, `T-16`–`T-18` | `frontend/src/components/*.tsx` | Component review | Done |
 | `NFR-9` | Physical Phone (Expo Go) & networking matrix | `T-04`, `T-20`, `T-21` | `README.md`, `frontend/src/config/env.ts` | On-device smoke test | Done (all 10 steps verified on device) |
 | `NFR-10` | UTC ISO-8601 timestamps & SQL portability | `T-02` | `backend/src/db/schema.sql` | `schema.test.ts` | Done |
+| `FR-B1` | Tiered API rate limiting + `TRUST_PROXY` | `B-01` | `backend/src/middleware/rateLimit.ts`, `config/env.ts`, `app.ts` | `rateLimit.test.ts` | Planned |
+| `FR-B2` | Zero-dependency accessibility & contrast audit | `B-02` | `frontend/src/theme/tokens.ts`, `components/*.tsx`, `screens/*.tsx` | `DiscoveryScreen.test.tsx`, `ReviewForm.test.tsx` | Planned |
+| `FR-B3` | Offline page-1 default Discovery cache | `B-03` | `frontend/src/services/discoveryCache.ts`, `hooks/useRestaurantsDiscovery.ts` | `discoveryCache.test.ts`, `DiscoveryScreen.test.tsx` | Planned |
+| `FR-B4` | Haversine distance sort + `expo-location` | `B-04` | `backend/src/utils/geo.ts`, `db/seedData.ts`, `frontend/src/hooks/useUserLocation.ts` | `geo.test.ts`, `restaurants.test.ts`, `useUserLocation.test.ts` | Planned |
+| `FR-B5` | Render free-tier deployment + live JSON docs | `B-05` | `backend/render.yaml`, `README.md` | Render `/api/v1/health` + `curl` check | Planned |

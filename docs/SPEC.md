@@ -24,8 +24,15 @@ Deliver an end-to-end Restaurant Discovery feature for LocalBuka consisting of a
 - Cart, checkout, payments, and order tracking.
 - Admin dashboard, restaurant onboarding/editing, or review moderation UI.
 - Email verification, password reset flows, OAuth/social login, and photo uploads.
-- Cloud deployment, offline page caching, GPS distance sort, API rate limiting, and full VoiceOver/TalkBack audits (see [OPERATIONS.md](OPERATIONS.md) §4 for post-MVP bonus sketches).
 - Mock data arrays, stubbed API calls, `TODO` placeholders in MVP paths, or silently swallowed errors.
+
+### Post-MVP Bonus Phase (`B-00`–`B-05`, Unlocked After `T-22`)
+With all MVP requirements (`FR-1`..`FR-15`, `NFR-1`..`NFR-10`) verified green and cold-clone tested (`T-22`), the 5 optional post-MVP bonuses are formally specified below as **`FR-B1`–`FR-B5`**:
+- `FR-B1` Tiered API rate limiting (`B-01`)
+- `FR-B2` Zero-dependency accessibility & WCAG contrast pass (`B-02`)
+- `FR-B3` Offline page-1 default Discovery cache via AsyncStorage (`B-03`)
+- `FR-B4` Distance sort via Haversine math & `expo-location` (`B-04`)
+- `FR-B5` Free-tier cloud backend deployment via Render (`B-05`)
 
 ---
 
@@ -324,6 +331,131 @@ Users sign up, log in, log out, and restore sessions cleanly.
   - If `/auth/me` returns `401`, the client silently clears the stored token and boots as a guest without crashing.
   - Login/signup modal supports toggling between Log In and Sign Up, shows inline/server errors clearly, and returns cleanly to the previous screen (closing modal) on success.
   - Logout clears stored token and resets auth state immediately.
+
+---
+
+## 4B. Post-MVP Bonus Requirements (`FR-B1`–`FR-B5`)
+
+These requirements are implemented strictly **one task at a time** (`B-01`–`B-05`) after the completed MVP baseline (`T-01`–`T-22`), without weakening or removing existing MVP tests.
+
+---
+
+### FR-B1: Tiered API Rate Limiting (`B-01`)
+The backend protects public and sensitive endpoints against rapid flooding using in-memory IP rate limiters (`express-rate-limit`), returning the uniform error envelope (`ADR-009`).
+
+- **Acceptance Criteria:**
+  - **Scenario: Health endpoint exempt**
+    - Given repeated requests exceed all route rate limits
+    - When `GET /api/v1/health` is requested
+    - Then it always returns `200 OK` (or `503` if DB is down) and is never blocked with `429`
+  - **Scenario: Tiered limits exceeded**
+    - Given an IP exceeds the configured window limit on:
+      - `/api/v1/auth/signup` or `/api/v1/auth/login` (strict default: `10 req / 15 min`),
+      - `POST /api/v1/restaurants/:id/reviews` (moderate default: `20 req / 15 min`), or
+      - `GET /api/v1/restaurants*` or `GET /api/v1/filters` (generous default: `120 req / 1 min`)
+    - When the next request arrives in that window
+    - Then the API returns `429 Too Many Requests` with `{ error: { code: "RATE_LIMITED", message: "Too many requests. Please try again later.", requestId } }`
+    - And standard `RateLimit-*` and `Retry-After` headers are included
+  - **Scenario: Reverse-proxy IP configuration**
+    - Given `TRUST_PROXY` env var is unset or `false`
+    - Then Express does not trust spoofed `X-Forwarded-For` headers
+    - Given `TRUST_PROXY=1` (e.g., Render deployment)
+    - Then Express trusts the first reverse-proxy hop when resolving client IP
+  - **Scenario: Isolated tests**
+    - Given `createApp` accepts configurable/disableable rate-limit options
+    - When existing MVP suites run, no test fails or flakes due to rate limiting
+
+---
+
+### FR-B2: Accessibility & WCAG Contrast Pass (`B-02`)
+All screens, interactive controls, and theme tokens meet WCAG AA baseline contrast and screen-reader semantics with zero new dependencies (`ADR-010`).
+
+- **Acceptance Criteria:**
+  - **Scenario: Color contrast compliance**
+    - Given foreground/background token pairs in `frontend/src/theme/tokens.ts` and inline component styles
+    - Then normal text achieves `>= 4.5:1` contrast and large text achieves `>= 3:1` contrast (failing pairs adjusted minimally)
+  - **Scenario: Screen-reader semantics & live regions**
+    - Given any interactive control across `SearchHeader`, `FilterControlsBar`, `FilterModal`, `ActiveFilterChips`, `RestaurantCard`, `StateViews`, `ReviewList`, `ReviewForm`, `DiscoveryScreen`, `RestaurantDetailScreen`, and `AuthModalScreen`
+    - Then it declares appropriate `accessibilityRole`, `accessibilityLabel`, and `accessibilityHint` / `accessibilityState` (`selected`, `disabled`, `busy`, `checked`)
+    - And the 1–5 star picker exposes descriptive labels for every star (e.g., `"Rate 4 out of 5 stars"`)
+    - And error, empty, offline/cache, and success banners set `accessibilityLiveRegion="polite"`
+  - **Scenario: Touch targets & font scaling**
+    - Given interactive buttons/chips/controls
+    - Then touch targets remain `>= 44pt` and dynamic font scaling does not clip visible text
+
+---
+
+### FR-B3: Offline Support — Cached Page 1 Default Discovery (`B-03`)
+Returning users who lose connectivity on launch still see the last successful default page-1 Discovery list clearly labeled as stale/offline (`ADR-011`).
+
+- **Acceptance Criteria:**
+  - **Scenario: Cache write on default page 1**
+    - Given `GET /api/v1/restaurants` succeeds for the unfiltered default query (`q` empty, zero active filters, default sort `rating desc`, `cursor` null)
+    - Then `discoveryCache.ts` persists `{ items, savedAt }` in `@react-native-async-storage/async-storage`
+  - **Scenario: Filtered/paginated queries do not overwrite cache**
+    - Given a user searches (`q="suya"`), applies filters, changes sort, or loads page 2+
+    - When that response succeeds
+    - Then the default page-1 offline cache is **not** overwritten
+  - **Scenario: Offline/timeout recovery using cache**
+    - Given initial Discovery load fails with a network or timeout error (`isNetworkError === true`) and a valid cached snapshot exists
+    - When Discovery renders
+    - Then cached restaurant cards are displayed alongside an accessible banner (`accessibilityLiveRegion="polite"`) reading `"Showing cached results (offline)"`, a formatted relative timestamp, and a working **Retry** button
+    - And cached results are never silently presented as live API data
+  - **Scenario: No cache or non-network error**
+    - Given no valid cache exists (or the API returned a `4xx`/`5xx` server error)
+    - Then Discovery renders the standard `ErrorView` with **Retry**
+  - **Scenario: Corrupt cache entry**
+    - Given stored cache JSON is malformed or missing required fields
+    - Then `discoveryCache.ts` ignores it cleanly without crashing the app
+
+---
+
+### FR-B4: Sort by Distance & Device Location (`B-04`)
+Users can sort Discovery results by `"Nearest"` using foreground device location and Haversine distance against seeded Nigerian coordinates (`ADR-012`).
+
+- **Acceptance Criteria:**
+  - **Scenario: Complete deterministic seed coordinates**
+    - Given `npm run seed` runs
+    - Then **all 55** restaurants have realistic deterministic Nigerian `latitude`/`longitude` coordinates anchored to their neighborhood centers (with small deterministic offsets); DB columns remain nullable for portability
+  - **Scenario: Valid `sort=distance` request**
+    - Given `?sort=distance&lat=6.4474&lng=3.4723` (default `order=asc`)
+    - When `GET /api/v1/restaurants` is requested
+    - Then each returned restaurant DTO includes `distanceKm` (number rounded to 1 decimal place)
+    - And rows are ordered by `distanceKm ASC`, placing any `null`-coordinate restaurants **last**, tie-broken deterministically by `id ASC`
+    - And `order=desc` orders farthest-first (still placing `null` coordinates last and tie-breaking by `id ASC`)
+  - **Scenario: Optional `distanceKm` on non-distance sorts**
+    - Given valid `lat` and `lng` are provided alongside `sort=rating|deliveryTime|price`
+    - Then each restaurant DTO with non-null coords includes `distanceKm` while keeping the requested sort order
+  - **Scenario: Strict validation on `lat`/`lng`**
+    - Given `sort=distance` without `lat`/`lng`, OR only one of `lat`/`lng` supplied, OR empty string, OR `NaN`, OR `lat` outside `-90..90`, OR `lng` outside `-180..180`
+    - When requested
+    - Then the API returns `400 VALIDATION_ERROR` with descriptive `fieldErrors`
+  - **Scenario: Canonical coordinate hashing & cursor pagination**
+    - Given `lat`/`lng` are rounded consistently to `4` decimal places in `filterHash`
+    - When traversing pages via `nextCursor`
+    - Then every restaurant appears exactly once with zero duplicates/skips; changing coordinates or sort invalidates the cursor (`400 INVALID_CURSOR`)
+  - **Scenario: Mobile permission & fallback**
+    - Given the user taps `"Nearest"` in `FilterControlsBar`
+    - When foreground location permission is granted
+    - Then `useUserLocation` fetches current position, triggers `sort=distance&lat=...&lng=...`, and cards/detail display formatted distance (e.g., `2.4 km`)
+    - When permission is denied or location lookup fails
+    - Then the app shows a clear non-blocking message and keeps `Top Rated` / `Fastest` / `Lowest Price` working normally
+
+---
+
+### FR-B5: Free-Tier Cloud Backend Deployment (`B-05`)
+The backend ships reproducible `$0` Render deployment configuration with clear ephemeral-SQLite documentation (`ADR-013`).
+
+- **Acceptance Criteria:**
+  - **Scenario: Reproducible Render Blueprint**
+    - Given `backend/render.yaml` is committed
+    - Then it configures a free Node web service with build command `npm ci && npm run build`, start command `npm run migrate && npm run seed && npm start`, health check path `/api/v1/health`, `NODE_ENV=production`, `TRUST_PROXY=1`, and placeholder references only (zero committed secrets)
+  - **Scenario: Ephemeral filesystem disclosure**
+    - Given `README.md` documents Render deployment setup
+    - Then it clearly explains that free-tier ephemeral filesystems reset SQLite on restart/redeploy (so `migrate` + idempotent `seed` run on boot; managed Postgres is the production upgrade path)
+  - **Scenario: Secret hygiene**
+    - Given `JWT_SECRET`, `DEMO_USER_PASSWORD`, and `CORS_ORIGIN` are needed in production
+    - Then they are configured strictly in the Render dashboard (never committed to Git or `.env`)
 
 ---
 

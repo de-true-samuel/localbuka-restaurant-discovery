@@ -74,8 +74,10 @@
   - Frontend: `npm install`, `npm run typecheck`, and `npm test` (**5/5 suites, 15/15 passing** in 13.7s standalone; note: running backend and frontend Jest cold transforms simultaneously caused 2 initial 5s timeouts due to CPU contention, resolved cleanly on standalone re-run).
   - Repository hygiene: `git ls-files` confirmed zero committed `.env`, `.sqlite`, `node_modules`, or build artifacts; all 6 screenshots tracked. **Milestone 6 complete — all tasks `T-01`–`T-22` done.**
 
+- `B-00`: Bonus phase documentation complete (`FR-B1`–`FR-B5` in `docs/SPEC.md`, contracts/middleware/deploy updates in `docs/ARCHITECTURE.md`, Milestone 7 `B-00`–`B-05` & traceability rows in `docs/PLAN.md`, bonus test matrices in `docs/TESTING.md`, `docs/OPERATIONS.md` & `docs/PROBLEM.md` synced, and `ADR-009`–`ADR-013` authored under `docs/decisions/`). Sample JSON responses deferred to `B-05` so every example comes from live verified output.
+
 ## In Progress
-- None — all tasks (`T-01`–`T-22`) complete and ready for submission.
+- Bonus Phase unlocked (strictly one task at a time; next up: `B-01`).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -96,7 +98,9 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Owner external checks before sending submission: confirm GitHub repo visibility (public or shared with reviewers), confirm `https://youtu.be/xxXPlsKiDnA` plays cleanly without login friction, and send reply within the 2-day submission window.
+1. Run pre-code check and implement **`B-01` (Tiered API Rate Limiting with `express-rate-limit`)**.
+2. Proceed sequentially through `B-02` → `B-03` → `B-04` → `B-05` (with sample JSON responses added to `README.md` in `B-05`).
+3. Owner external checks before sending final submission: confirm GitHub repo visibility, confirm `https://youtu.be/xxXPlsKiDnA` plays cleanly without login friction, and send reply within the 2-day window.
 
 ## Gotchas
 - On Android Emulator, `localhost` points to the emulator itself — use `http://10.0.2.2:4000/api/v1`.

@@ -12,6 +12,11 @@ Short records documenting why key technical choices were made, what alternatives
 | [ADR-006](ADR-006-api-naming-and-error-envelope.md) | `snake_case` DB / `camelCase` API naming and uniform error envelope | Accepted |
 | [ADR-007](ADR-007-static-open-now-and-image-fallback.md) | Static `is_open_now` boolean and deterministic image fallback strategy | Accepted |
 | [ADR-008](ADR-008-search-escape-and-filter-boolean-semantics.md) | Escaped `LIKE` search across 3 fields and strict boolean filter validation | Accepted |
+| [ADR-009](ADR-009-tiered-api-rate-limiting.md) | Tiered in-memory API rate limiting (`express-rate-limit`) with `TRUST_PROXY` | Accepted |
+| [ADR-010](ADR-010-accessibility-audit-standards.md) | Zero-dependency accessibility audit and WCAG contrast standards | Accepted |
+| [ADR-011](ADR-011-asyncstorage-offline-page-one-cache.md) | AsyncStorage page-1 default offline cache for Expo Go compatibility | Accepted |
+| [ADR-012](ADR-012-haversine-distance-sort-and-expo-location.md) | Pure TS Haversine distance sort and `expo-location` foreground permissions | Accepted |
+| [ADR-013](ADR-013-render-free-tier-deployment.md) | Render free-tier web service deployment and ephemeral SQLite trade-off | Accepted |
 
 ## ADR Template
 

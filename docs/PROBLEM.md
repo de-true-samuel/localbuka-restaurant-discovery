@@ -51,7 +51,7 @@ Defining what we will **not** build is just as important as defining what we wil
 | **Must (MVP)** | Public GitHub repo, `README.md` with setup & `curl` examples, screenshots/2–3 min video, `docs/REFLECTION.md` | Verified via cold clone |
 | **Should (Polish)** | `GET /api/v1/filters` endpoint so filter options remain synchronized with DB seed values | Lightweight; included in MVP build plan |
 | **Should (Polish)** | Baseline accessibility (`accessibilityLabel`, `accessibilityRole`), `KeyboardAvoidingView`, >= 44pt tap targets | Included as baseline standard |
-| **Could (Bonus Only)** | Free-tier cloud deployment, offline cached page-1 results, GPS distance sort, API rate limiting, full VoiceOver/TalkBack audit | **Quarantined** in [OPERATIONS.md](OPERATIONS.md) §4 — do not start until MVP + tests + docs are green |
+| **Could (Bonus Only)** | Free-tier cloud deployment, offline cached page-1 results, GPS distance sort, API rate limiting, full accessibility pass | **Unlocked post-MVP (2026-12-19)** — MVP `T-01`–`T-22` is complete; tracked as `B-00`–`B-05` (`FR-B1`–`FR-B5`) in [SPEC.md](SPEC.md) & [PLAN.md](PLAN.md) |
 | **Won't (Out of Scope)** | Cart/checkout, order tracking, admin dashboard, email verification, password reset, photo uploads, OAuth | Explicitly forbidden for this build |
 
 ---

@@ -43,7 +43,7 @@ Migrate off **SQLite + `LIKE '%term%'`** to **Managed PostgreSQL** (connection p
 | **Forged `userId` on Review** | Derived strictly from verified JWT `sub` | Unchanged (core invariant) |
 | **Account Enumeration** | Generic `401 INVALID_CREDENTIALS` on login | Rate limiting + uniform timing on unknown email |
 | **Input Validation** | Zod schemas on query/path/body; strict booleans | OpenAPI contract enforcement + automated fuzzing |
-| **Spam / Bot Reviews** | Auth required + comment length cap | IP/user rate limiting (Redis), email verification, CAPTCHA/device attestation, spam detection, moderation queue |
+| **Spam / Bot Reviews** | Auth required + comment length cap + tiered IP rate limiting (`B-01`) | Redis-backed distributed limiter, email verification, CAPTCHA/device attestation, moderation queue |
 | **Secrets & Ops** | `.env` git-ignored, fail-fast Zod env validator, safe logging | Cloud secret manager (AWS Secrets Manager / Doppler), log redaction pipeline, rotation, `npm audit` / Dependabot |
 | **Headers & Transport** | `helmet`, explicit `CORS_ORIGIN`, `100kb` JSON limit | Enforce HTTPS/HSTS, strict CSP on web builds, WAF/CDN protection |
 
@@ -69,13 +69,13 @@ Migrate off **SQLite + `LIKE '%term%'`** to **Managed PostgreSQL** (connection p
 
 ## 4. Optional Bonus Features (Strictly Post-MVP)
 
-*Do NOT implement any item below until all MVP features, automated tests, and documentation are verified green.*
+*MVP (`T-01`–`T-22`) is complete and verified green. These 5 bonus features are now scheduled one task at a time in [PLAN.md](PLAN.md) Milestone 7 (`B-00`–`B-05`) and specified as `FR-B1`–`FR-B5` in [SPEC.md](SPEC.md).*
 
-1. **Free-Tier Deployment:** Deploy backend to a free Node host (Render/Railway/Fly). *Caveat:* ephemeral filesystems reset SQLite on restart — run migrate+seed on boot or attach managed Postgres.
-2. **Offline Support (Cached Results):** Persist the last successful page-1 discovery response in `AsyncStorage`/MMKV; show `"Showing cached results (offline)"` banner + Retry when network fails.
-3. **Distance Sort:** Request foreground location via `expo-location`; degrade gracefully if denied. Compute Haversine distance against nullable `latitude`/`longitude` (PostGIS in production).
-4. **API Rate Limiting:** Add `express-rate-limit` with tiered limits (strict `/auth/*`, moderate `POST /reviews`, generous `GET /restaurants`).
-5. **Full Accessibility Audit:** VoiceOver/TalkBack sweep checking focus order, contrast (`>= 4.5:1`), dynamic font scaling, and descriptive labels on star picker and filter chips.
+1. **Free-Tier Deployment (`B-05` / `ADR-013`):** Render Free Web Service (`backend/render.yaml`, `npm ci && npm run build`, boot `npm run migrate && npm run seed && npm start`, `TRUST_PROXY=1`, `/api/v1/health`). *Caveat:* ephemeral filesystems reset SQLite on restart/redeploy — production fix is managed Postgres.
+2. **Offline Support — Cached Results (`B-03` / `ADR-011`):** Persist the last successful default page-1 discovery response via `@react-native-async-storage/async-storage` (`discoveryCache.ts`); show `"Showing cached results (offline)"` banner + relative timestamp + Retry when initial load fails with a network/timeout error.
+3. **Distance Sort (`B-04` / `ADR-012`):** Populate deterministic Nigerian coords for all 55 seeded restaurants, compute Haversine distance (`backend/src/utils/geo.ts`), add `sort=distance` w/ strict `lat`/`lng`, and request foreground location via `expo-location` (`useUserLocation.ts`) with graceful permission-denied fallback.
+4. **API Rate Limiting (`B-01` / `ADR-009`):** Add `express-rate-limit` (in-memory store) with tiered limits (strict `/auth/*`, moderate `POST /reviews`, generous `GET /restaurants*` & `/filters`, `/health` exempt), `TRUST_PROXY` env var, and uniform `429 RATE_LIMITED` envelope.
+5. **Accessibility & WCAG Contrast Pass (`B-02` / `ADR-010`):** Zero-dependency audit of `tokens.ts` and all screens/components checking contrast (`>= 4.5:1` / `3:1`), roles/labels/hints/states, live regions, descriptive 1–5 star picker labels, `>= 44pt` touch targets, and dynamic font scaling.
 
 ---
 

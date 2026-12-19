@@ -91,17 +91,19 @@ localbuka-restaurant-discovery/
 │   │   │   ├── migrate.ts             # Idempotent schema creation script
 │   │   │   ├── schema.sql             # Canonical SQL DDL
 │   │   │   └── seed.ts                # Idempotent seed: 55 restaurants + reviews + 3 reviewers
-│   │   ├── middleware/
-│   │   │   ├── requestId.ts           # Attaches X-Request-Id
-│   │   │   ├── auth.ts                # requireAuth Bearer JWT verifier
-│   │   │   └── errorHandler.ts        # 404 + global error mapper (uniform JSON envelope)
-│   │   ├── routes/                    # health.routes.ts, restaurants.routes.ts, auth.routes.ts
-│   │   ├── controllers/               # health, restaurants, reviews, auth controllers
-│   │   ├── services/                  # restaurants, reviews, auth services
-│   │   ├── repositories/              # restaurants, reviews, users repos + row->DTO mappers
-│   │   ├── validators/                # restaurants, reviews, auth Zod schemas
-│   │   ├── utils/                     # cursor.ts, errors.ts, logger.ts
-│   │   └── types/                     # api.ts, express.d.ts
+    │   │   ├── middleware/
+    │   │   │   ├── requestId.ts           # Attaches X-Request-Id
+    │   │   │   ├── rateLimit.ts           # Tiered express-rate-limit middleware (B-01)
+    │   │   │   ├── auth.ts                # requireAuth Bearer JWT verifier
+    │   │   │   └── errorHandler.ts        # 404 + global error mapper (uniform JSON envelope)
+    │   │   ├── routes/                    # health.routes.ts, filters.routes.ts, restaurants.routes.ts, auth.routes.ts
+    │   │   ├── controllers/               # health, restaurants, reviews, auth controllers
+    │   │   ├── services/                  # restaurants, reviews, auth services
+    │   │   ├── repositories/              # restaurants, reviews, users repos + row->DTO mappers
+    │   │   ├── validators/                # restaurants, reviews, auth Zod schemas
+    │   │   ├── utils/                     # cursor.ts, geo.ts (B-04), errors.ts, logger.ts
+    │   │   └── types/                     # api.ts, express.d.ts
+    │   ├── render.yaml                    # Render Free Web Service Blueprint (B-05)
 │   └── tests/
 │       ├── helpers/testDb.ts          # Isolated temp/in-memory DB helper
 │       ├── restaurants.test.ts
@@ -122,8 +124,8 @@ localbuka-restaurant-discovery/
     │   ├── screens/                   # DiscoveryScreen, RestaurantDetailScreen, AuthModalScreen
     │   ├── components/                # SearchHeader, FilterControlsBar, FilterModal, ActiveFilterChips,
     │   │                              # RestaurantList, RestaurantCard, ReviewList, ReviewForm, StateViews
-    │   ├── hooks/                     # useDebounce, useRestaurantsDiscovery, useRestaurantDetail, useFilterOptions
-    │   ├── services/                  # apiClient, restaurantsApi, authApi, tokenStorage
+    │   ├── hooks/                     # useDebounce, useRestaurantsDiscovery, useRestaurantDetail, useFilterOptions, useUserLocation (B-04)
+    │   ├── services/                  # apiClient, restaurantsApi, authApi, tokenStorage, discoveryCache (B-03)
     │   ├── types/api.ts               # Mirrors backend DTOs exactly
     │   ├── utils/                     # format.ts, queryParams.ts
     │   └── theme/tokens.ts            # Colors, spacing, radii, typography
@@ -164,6 +166,7 @@ JWT_EXPIRES_IN=24h
 CORS_ORIGIN=http://localhost:8081,http://localhost:19006,http://localhost:3000
 DEMO_USER_EMAIL=demo@localbuka.test
 DEMO_USER_PASSWORD=replace-with-local-demo-password
+TRUST_PROXY=false
 ```
 
 Startup validation (`backend/src/config/env.ts` via Zod — fails fast with clear message):
@@ -174,6 +177,7 @@ Startup validation (`backend/src/config/env.ts` via Zod — fails fast with clea
 - `CORS_ORIGIN`: comma-separated allowlist parsed into `string[]`. Never use `*` with credentials in production.
 - `DEMO_USER_EMAIL`: defaults to `demo@localbuka.test` (local-dev seed fixture only).
 - `DEMO_USER_PASSWORD`: required only when running `npm run seed` (minimum 8 chars; never hardcoded in source or committed `.env`).
+- `TRUST_PROXY`: default `false`; accepts `"false"`/`"0"`, `"true"`, or positive integer hop count (e.g., `"1"` behind Render/reverse proxy) for accurate client IP rate limiting (`B-01`).
 
 **`frontend/.env.example`**
 ```dotenv
@@ -413,8 +417,10 @@ Restaurants with `review_count = 0` store `rating = 0.0` and render `"New"` in t
 | `minRating` | numeric string `0..5` | Reject empty string, `NaN`, `< 0`, `> 5` with `400` |
 | `dietary` | comma-separated or repeated slugs/names | OR within category, AND across categories |
 | `openNow` | strict `"true"` or `"false"` | Reject any other value with `400` (never `Boolean("false")`) |
-| `sort` | `"rating"` \| `"deliveryTime"` \| `"price"` | Default `"rating"` |
-| `order` | `"asc"` \| `"desc"` | Defaults: `rating`→`desc`, `deliveryTime`→`asc`, `price`→`asc` |
+| `sort` | `"rating"` \| `"deliveryTime"` \| `"price"` \| `"distance"` *(B-04)* | Default `"rating"`; `"distance"` requires both `lat` and `lng` |
+| `order` | `"asc"` \| `"desc"` | Defaults: `rating`→`desc`, `deliveryTime`→`asc`, `price`→`asc`, `distance`→`asc` |
+| `lat` | numeric string `-90..90` *(B-04)* | Optional unless `sort=distance`; must be paired with `lng`; canonicalized to `4` decimals in `filterHash` |
+| `lng` | numeric string `-180..180` *(B-04)* | Optional unless `sort=distance`; must be paired with `lat`; canonicalized to `4` decimals in `filterHash` |
 | `limit` | integer `1..50` | Default `12` |
 | `cursor` | opaque Base64URL JSON string | Validated against active `sort`, `order`, and `filterHash`; mismatch returns `400 INVALID_CURSOR` |
 
@@ -577,16 +583,22 @@ Restaurants with `review_count = 0` store `rating = 0.0` and render `"New"` in t
 | Unknown route | `404` | `NOT_FOUND` | `"Resource not found"` |
 | Unknown restaurant ID | `404` | `RESTAURANT_NOT_FOUND` | `"Restaurant not found"` |
 | Duplicate signup email | `409` | `EMAIL_ALREADY_EXISTS` | `"An account with this email already exists"` |
+| Rate limit exceeded (`B-01`) | `429` | `RATE_LIMITED` | `"Too many requests. Please try again later."` *(plus `Retry-After` & `RateLimit-*` headers)* |
 | Unhandled exception | `500` | `INTERNAL_ERROR` | `"An unexpected error occurred"` *(stack logged server-side only)* |
 
 ### 6.3 Express Middleware Order
-1. `requestId` + structured request log (method, path, status, durationMs, requestId — never log `Authorization` header or passwords)
-2. `helmet`
-3. `cors` (allowlist from `env.CORS_ORIGIN`)
-4. `express.json({ limit: '100kb' })`
-5. Route handlers (`/api/v1/...`)
-6. 404 catch-all handler
-7. Global error handler (ZodError, SyntaxError, SQLite errors, `AppError`, unknown errors)
+1. `app.set('trust proxy', ...)` when `TRUST_PROXY` is enabled (`B-01`)
+2. `requestId` + structured request log (method, path, status, durationMs, requestId — never log `Authorization` header or passwords)
+3. `helmet`
+4. `cors` (allowlist from `env.CORS_ORIGIN`)
+5. `express.json({ limit: '100kb' })`
+6. Tiered `express-rate-limit` middleware (`B-01`; `/api/v1/health` exempt):
+   - `/api/v1/auth/signup`, `/api/v1/auth/login`: strict (`10 / 15 min` default)
+   - `POST /api/v1/restaurants/:id/reviews`: moderate (`20 / 15 min` default)
+   - `GET /api/v1/restaurants*`, `GET /api/v1/filters`: generous (`120 / 1 min` default)
+7. Route handlers (`/api/v1/...`)
+8. 404 catch-all handler
+9. Global error handler (ZodError, SyntaxError, SQLite errors, `AppError`, unknown errors)
 
 ### 6.4 Classic Input Traps Prevented
 - `Number("") === 0` → validate raw string before numeric parsing.
@@ -732,4 +744,18 @@ sequenceDiagram
 
 ## 9. Deployment Boundary
 
-MVP runs strictly locally at `$0` cost (no Docker, no paid cloud services). Production scaling, cloud deployment sketches, and security hardening live in [OPERATIONS.md](OPERATIONS.md).
+- **MVP (`T-01`–`T-22`):** Runs strictly locally at `$0` cost (no Docker, no paid cloud services).
+- **Post-MVP Bonus (`B-05`, `ADR-013`):** Adds `backend/render.yaml` targeting a **Render Free Web Service** (Node 22/24, `$0` cost) with:
+  - Build: `npm ci && npm run build`
+  - Boot: `npm run migrate && npm run seed && npm start`
+  - Health check: `/api/v1/health`
+  - Proxy setting: `TRUST_PROXY=1` (so rate limiting uses client IP)
+  - Secrets injected strictly in the Render dashboard (`JWT_SECRET`, `DEMO_USER_PASSWORD`, `CORS_ORIGIN`, `NODE_ENV=production`)
+  - **Caveat:** Free-tier ephemeral filesystems wipe local SQLite files on restart/redeploy, so `migrate` + idempotent `seed` run automatically on boot. Durable production storage requires managed PostgreSQL.
+
+### 9.1 Bonus Module Contracts (`B-03`, `B-04`)
+- **`frontend/src/services/discoveryCache.ts` (`B-03`):** Wraps `@react-native-async-storage/async-storage` under versioned key `localbuka:discovery_cache:v1` storing `{ items: RestaurantSummary[], savedAt: string }`. Writes only on successful default unfiltered page-1 fetches; reads only when initial load fails with `isNetworkError === true`; corrupt entries are safely discarded.
+- **`backend/src/utils/geo.ts` (`B-04`):** Pure TypeScript Haversine formula (`haversineDistanceKm(lat1, lng1, lat2, lng2)`) returning distance in km rounded to 1 decimal place. Distance sorting places `null` coordinates last and tie-breaks deterministically by `id ASC`. Restaurant summary DTO exposes optional `distanceKm?: number | null` when request includes valid `lat`/`lng`.
+- **`frontend/src/hooks/useUserLocation.ts` (`B-04`):** Uses `expo-location` (`requestForegroundPermissionsAsync` + `getCurrentPositionAsync`), returning coordinates, loading state, and non-blocking error/permission-denied status.
+
+Production scaling, security hardening, and post-MVP roadmap live in [OPERATIONS.md](OPERATIONS.md).

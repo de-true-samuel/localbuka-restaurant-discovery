@@ -63,6 +63,38 @@
 
 ---
 
+## 3B. Post-MVP Bonus Test Matrices (`B-01`–`B-05`)
+
+### Backend Bonus Tests
+| Suite | Req ID | Test Case | Expected Assertion |
+| --- | --- | --- | --- |
+| `rateLimit.test.ts` | `FR-B1` | `/api/v1/health` under heavy burst | Always returns `200`, never `429` |
+| `rateLimit.test.ts` | `FR-B1` | `/auth/login`, `POST /reviews`, `GET /restaurants` exceed tier limit | Returns `429` with `{ error: { code: "RATE_LIMITED", message, requestId } }` + `Retry-After` / `RateLimit-*` headers |
+| `rateLimit.test.ts` | `FR-B1` | `TRUST_PROXY` env parsing & IP resolution | Respects `false` (default) vs `1` reverse-proxy hop |
+| `seedData.test.ts` | `FR-B4` | All 55 restaurants have deterministic coordinates | `latitude` in `-90..90`, `longitude` in `-180..180`, zero `null`s in seed |
+| `geo.test.ts` | `FR-B4` | `haversineDistanceKm` accuracy & symmetry | Matches known Lagos landmark distances rounded to 1 decimal |
+| `restaurants.test.ts` | `FR-B4` | `sort=distance` with valid `lat`/`lng` | Returns `distanceKm`, orders ASC (or DESC), `null` coords last, tie-breaks `id ASC` |
+| `restaurants.test.ts` | `FR-B4` | Missing/partial/empty/out-of-range `lat`/`lng` | Returns `400 VALIDATION_ERROR` with `fieldErrors` |
+| `restaurants.test.ts` | `FR-B4` | Cursor pagination with `sort=distance` & 4-decimal hash | Zero duplicates/skips across pages; changed coordinates reject cursor (`400 INVALID_CURSOR`) |
+
+### Frontend Bonus Tests
+| Suite | Req ID | Test Case | Expected Assertion |
+| --- | --- | --- | --- |
+| `DiscoveryScreen.test.tsx`, `ReviewForm.test.tsx` | `FR-B2` | Accessibility roles/labels/states & live regions | Key interactive controls, 1–5 star picker, and banners expose required a11y props |
+| `discoveryCache.test.ts` | `FR-B3` | Write/read/corrupt-JSON handling | Saves `{ items, savedAt }`; ignores corrupt/incomplete payloads cleanly |
+| `DiscoveryScreen.test.tsx` | `FR-B3` | Initial offline/timeout error with valid cache | Displays cached cards + `"Showing cached results (offline)"` + timestamp + working Retry |
+| `DiscoveryScreen.test.tsx` | `FR-B3` | Filtered/paginated responses | Do NOT overwrite default page-1 cache; non-network `500` shows `ErrorView` |
+| `DiscoveryScreen.test.tsx` / `useUserLocation.test.ts` | `FR-B4` | Permission granted vs denied / failure | Granted triggers `sort=distance` & shows `distanceKm`; denied shows non-blocking message and keeps other sorts working |
+
+### Manual Bonus Spot-Checks
+1. Hit `/auth/login` past limit against local server → verify `429 RATE_LIMITED` envelope & `Retry-After` header; verify `/health` still returns `200`.
+2. Toggle dynamic font scale on device & inspect key screens (Discovery, FilterModal, Detail, AuthModal) for clipping/contrast.
+3. Load default Discovery online → stop backend → relaunch → verify cached cards + `"Showing cached results (offline)"` banner + timestamp + Retry recovery.
+4. Tap **Nearest** → verify permission prompt, `km` labels on cards/detail, and graceful fallback when location permission is denied.
+5. After `B-05` Render deploy → verify live HTTPS `/api/v1/health`, `/api/v1/filters`, and cold-start behavior disclosure.
+
+---
+
 ## 4. Manual End-to-End Smoke Test (2–3 Min Demo Script)
 
 Run against the live backend before finalizing submission:
