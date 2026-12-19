@@ -5,6 +5,7 @@ import type { SqliteDatabase } from './db/connection';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { requestIdMiddleware } from './middleware/requestId';
 import { createHealthRouter } from './routes/health.routes';
+import { createRestaurantsRouter } from './routes/restaurants.routes';
 
 export interface CreateAppOptions {
   db: SqliteDatabase;
@@ -32,6 +33,7 @@ export function createApp({ db, corsOrigins }: CreateAppOptions): Express {
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/api/v1/health', createHealthRouter(db));
+  app.use('/api/v1/restaurants', createRestaurantsRouter(db));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

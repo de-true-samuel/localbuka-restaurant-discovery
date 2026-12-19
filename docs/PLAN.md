@@ -103,7 +103,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** API endpoints, UI.
 - **How to verify:** Run `npm run seed` twice and inspect table counts via Node/SQLite one-liner.
 
-#### `T-06`: Restaurants Repository & Basic List API Slice
+#### `T-06`: Restaurants Repository & Basic List API Slice *(Done)*
 - **Implements:** `FR-6`, `NFR-3`
 - **Depends on:** `T-05b`
 - **Goal:** Implement `restaurants.repo.ts` (`snake_case` → `camelCase` mapper), `restaurants.service.ts`, `restaurants.controller.ts`, `restaurants.routes.ts`, and `GET /api/v1/restaurants` returning real paginated rows (default sort `rating DESC, id ASC`, `limit=12`).
@@ -352,7 +352,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `FR-3` | `GET /api/v1/filters` | `T-08` | `backend/src/routes/restaurants.routes.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
 | `FR-4` | Search (name, cuisine, description, escaped `LIKE`) | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
 | `FR-5` | Combinable filters + strict `openNow` | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
-| `FR-6` | Sorting + keyset cursor pagination | `T-06`, `T-09` | `backend/src/utils/cursor.ts`, `services/restaurants.service.ts` | `restaurants.test.ts` | Pending |
+| `FR-6` | Sorting + keyset cursor pagination | `T-06`, `T-09` | `backend/src/utils/cursor.ts`, `services/restaurants.service.ts` | `restaurants.test.ts` | In Progress (`T-06` basic list done) |
 | `FR-7` | Restaurant detail + paginated reviews | `T-13` | `backend/src/repositories/reviews.repo.ts`, `controllers/reviews.controller.ts` | `restaurants.test.ts`, `reviews.test.ts` | Pending |
 | `FR-8` | Auth (`signup`, `login`, `me`) | `T-14a`, `T-14b` | `backend/src/services/auth.service.ts`, `middleware/auth.ts` | `auth.test.ts` | Pending |
 | `FR-9` | `POST /reviews` (JWT `sub`, atomic tx) | `T-15` | `backend/src/services/reviews.service.ts`, `repositories/reviews.repo.ts` | `reviews.test.ts` | Pending |
@@ -364,7 +364,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `FR-15` | AuthModal & session restore lifecycle | `T-16` | `frontend/src/context/AuthContext.tsx`, `screens/AuthModalScreen.tsx` | Manual smoke test | Pending |
 | `NFR-1` | `bcryptjs` password hashing | `T-05b`, `T-14a`, `T-14b` | `backend/src/services/auth.service.ts`, `db/seed.ts` | `seed.test.ts`, `auth.test.ts` | In Progress (`T-05b` done) |
 | `NFR-2` | `HS256` pinned JWT, fail-fast secret >= 32 | `T-01`, `T-14a`, `T-14b`, `T-16` | `backend/src/config/env.ts`, `services/auth.service.ts` | `auth.test.ts` | In Progress (`T-01` done) |
-| `NFR-3` | Parameterized SQL + JWT `sub` isolation | `T-06`, `T-09`, `T-13`, `T-15` | `backend/src/repositories/*.ts` | `restaurants.test.ts`, `reviews.test.ts` | Pending |
+| `NFR-3` | Parameterized SQL + JWT `sub` isolation | `T-06`, `T-09`, `T-13`, `T-15` | `backend/src/repositories/*.ts` | `restaurants.test.ts`, `reviews.test.ts` | In Progress (`T-06` done) |
 | `NFR-4` | No committed secrets/DBs, safe logging | `T-01`, `T-03`, `T-05b`, `T-22` | `.gitignore`, `backend/src/utils/logger.ts` | `git ls-files` check | In Progress (`T-01` done) |
 | `NFR-5` | Strict TypeScript across both packages | `T-01`, `T-04`, `T-19`, `T-20` | `tsconfig.json` (both) | `tsc --noEmit` | Done (both packages green) |
 | `NFR-6` | 10s client timeout + request cancellation | `T-04`, `T-10` | `frontend/src/services/apiClient.ts`, `hooks/useRestaurantsDiscovery.ts` | `apiClient.test.ts`, `DiscoveryScreen.test.tsx` | In Progress (`T-04` done) |
