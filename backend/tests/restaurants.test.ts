@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { createApp } from '../src/app';
+import { SEED_RESTAURANTS } from '../src/db/seedData';
 import { createSeededTestDb, type TestDbHandle } from './helpers/testDb';
 import type {
   FilterOptionsResponse,
@@ -142,5 +143,203 @@ describe('FR-4, FR-5 & FR-10: restaurant query validation & canonicalization', (
     expect(res.status).toBe(200);
     expect(res.body.data).toHaveLength(5);
     expect(res.body.pageInfo.limit).toBe(5);
+  });
+});
+
+describe('FR-4, FR-5, FR-6 & NFR-3: search, combined filters, sort & keyset cursor', () => {
+  let handle: TestDbHandle;
+
+  beforeEach(() => {
+    handle = createSeededTestDb();
+  });
+
+  afterEach(() => {
+    handle.close();
+  });
+
+  it('searches case-insensitively across name, cuisine name, and short_description only', async () => {
+    const app = createApp({ db: handle.db, corsOrigins: ['http://localhost:8081'] });
+
+    // Matches restaurant name
+    const byName = await request(app).get('/api/v1/restaurants?q=iya%20risi&limit=50');
+    expect(byName.status).toBe(200);
+    expect(byName.body.data.map((r: RestaurantSummary) => r.name)).toEqual(['Iya Risi Bodija']);
+
+    // Matches cuisine name (multi-word)
+    const byCuisine = await request(app).get('/api/v1/restaurants?q=suya%20and%20grill&limit=50');
+    expect(byCuisine.status).toBe(200);
+    expect(byCuisine.body.data.length).toBeGreaterThanOrEqual(6);
+    for (const item of byCuisine.body.data as RestaurantSummary[]) {
+      expect(
+        item.name.toLowerCase().includes('suya and grill') ||
+          item.shortDescription.toLowerCase().includes('suya and grill') ||
+          item.cuisines.some((c) => c.toLowerCase().includes('suya and grill')),
+      ).toBe(true);
+    }
+
+    // Matches short_description ONLY (keyword absent from name & cuisine)
+    const byDesc = await request(app).get('/api/v1/restaurants?q=smoky%20firewood&limit=50');
+    expect(byDesc.status).toBe(200);
+    expect(byDesc.body.data).toHaveLength(1);
+    expect(byDesc.body.data[0].name).toBe('Buka Express Yaba');
+
+    // Also verify another description-only keyword
+    const byClaypot = await request(app).get('/api/v1/restaurants?q=claypot&limit=50');
+    expect(byClaypot.status).toBe(200);
+    expect(byClaypot.body.data).toHaveLength(1);
+    expect(byClaypot.body.data[0].name).toBe('Heritage Table Bodija');
+
+    // Does NOT match neighborhood/city alone (e.g. Gwarinpa without appearing in name/desc/cuisine)
+    const byCity = await request(app).get('/api/v1/restaurants?q=port%20harcourt&limit=50');
+    expect(byCity.status).toBe(200);
+    // Only restaurants that literally mention "port harcourt" in name/desc/cuisine match (not all PH rows)
+    expect(byCity.body.data.length).toBeLessThan(3);
+  });
+
+  it('escapes SQL LIKE wildcard characters literally (%, _, \\)', async () => {
+    const app = createApp({ db: handle.db, corsOrigins: ['http://localhost:8081'] });
+
+    for (const ch of ['%', '_', '\\']) {
+      const res = await request(app).get(`/api/v1/restaurants?q=${encodeURIComponent(ch)}&limit=50`);
+      expect(res.status).toBe(200);
+      expect(res.body.data).toEqual([]);
+    }
+  });
+
+  it('supports OR union within multi-value cuisine/dietary and AND intersection across categories', async () => {
+    const app = createApp({ db: handle.db, corsOrigins: ['http://localhost:8081'] });
+
+    const unionRes = await request(app).get(
+      '/api/v1/restaurants?cuisine=jollof,suya-and-grill&limit=50',
+    );
+    expect(unionRes.status).toBe(200);
+    const ids = (unionRes.body.data as RestaurantSummary[]).map((r) => r.id);
+    expect(new Set(ids).size).toBe(ids.length); // deduplicated
+    for (const item of unionRes.body.data as RestaurantSummary[]) {
+      const matchesCuisine = item.cuisines.some(
+        (c) => c === 'Jollof' || c === 'Suya and Grill',
+      );
+      expect(matchesCuisine).toBe(true);
+    }
+
+    const comboRes = await request(app).get(
+      '/api/v1/restaurants?cuisine=nigerian&priceTier=2&minRating=4.0&dietary=halal&openNow=true&limit=50',
+    );
+    expect(comboRes.status).toBe(200);
+    expect(comboRes.body.data.length).toBeGreaterThanOrEqual(1);
+    for (const item of comboRes.body.data as RestaurantSummary[]) {
+      expect(item.cuisines).toContain('Nigerian');
+      expect(item.priceTier).toBe(2);
+      expect(item.rating).toBeGreaterThanOrEqual(4.0);
+      expect(item.dietaryOptions).toContain('Halal');
+      expect(item.isOpenNow).toBe(true);
+    }
+
+    const expectedClosedCount = SEED_RESTAURANTS.filter((r) => !r.isOpenNow).length;
+    const closedRes = await request(app).get('/api/v1/restaurants?openNow=false&limit=50');
+    expect(closedRes.status).toBe(200);
+    expect(closedRes.body.data.length).toBe(expectedClosedCount);
+    expect(expectedClosedCount).toBeGreaterThanOrEqual(10);
+    for (const item of closedRes.body.data as RestaurantSummary[]) {
+      expect(item.isOpenNow).toBe(false);
+    }
+  });
+
+  it('orders all 6 sort/order combinations strictly with id ASC tie-breaking', async () => {
+    const app = createApp({ db: handle.db, corsOrigins: ['http://localhost:8081'] });
+
+    const cases: Array<[string, (a: RestaurantSummary, b: RestaurantSummary) => boolean]> = [
+      ['sort=rating&order=desc', (a, b) => a.rating > b.rating || (a.rating === b.rating && a.id < b.id)],
+      ['sort=rating&order=asc', (a, b) => a.rating < b.rating || (a.rating === b.rating && a.id < b.id)],
+      [
+        'sort=deliveryTime&order=asc',
+        (a, b) =>
+          a.deliveryTimeMinutes < b.deliveryTimeMinutes ||
+          (a.deliveryTimeMinutes === b.deliveryTimeMinutes && a.id < b.id),
+      ],
+      [
+        'sort=deliveryTime&order=desc',
+        (a, b) =>
+          a.deliveryTimeMinutes > b.deliveryTimeMinutes ||
+          (a.deliveryTimeMinutes === b.deliveryTimeMinutes && a.id < b.id),
+      ],
+      ['sort=price&order=asc', (a, b) => a.priceTier < b.priceTier || (a.priceTier === b.priceTier && a.id < b.id)],
+      ['sort=price&order=desc', (a, b) => a.priceTier > b.priceTier || (a.priceTier === b.priceTier && a.id < b.id)],
+    ];
+
+    for (const [qs, comparator] of cases) {
+      const res = await request(app).get(`/api/v1/restaurants?${qs}&limit=50`);
+      expect(res.status).toBe(200);
+      const data = res.body.data as RestaurantSummary[];
+      for (let i = 1; i < data.length; i += 1) {
+        expect(comparator(data[i - 1], data[i])).toBe(true);
+      }
+      if (qs === 'sort=rating&order=asc') {
+        expect(data[0].rating).toBe(0.0);
+        expect(data[0].reviewCount).toBe(0);
+      }
+    }
+  });
+
+  it('traverses all 55 restaurants via keyset cursor at limit=5 with zero duplicates or skips', async () => {
+    const app = createApp({ db: handle.db, corsOrigins: ['http://localhost:8081'] });
+
+    const seenIds: number[] = [];
+    let cursor: string | null = null;
+    let pages = 0;
+
+    do {
+      const qs = cursor
+        ? `?sort=rating&order=desc&limit=5&cursor=${encodeURIComponent(cursor)}`
+        : '?sort=rating&order=desc&limit=5';
+      const res = await request(app).get(`/api/v1/restaurants${qs}`);
+      expect(res.status).toBe(200);
+      const body = res.body as PaginatedResponse<RestaurantSummary>;
+      seenIds.push(...body.data.map((r) => r.id));
+      cursor = body.pageInfo.nextCursor;
+      pages += 1;
+
+      if (pages > 15) {
+        throw new Error('Cursor pagination looped unexpectedly');
+      }
+    } while (cursor !== null);
+
+    expect(pages).toBe(11);
+    expect(seenIds).toHaveLength(55);
+    expect(new Set(seenIds).size).toBe(55);
+  });
+
+  it('accepts cursor with reordered canonical filters and rejects tampered/mismatched cursors', async () => {
+    const app = createApp({ db: handle.db, corsOrigins: ['http://localhost:8081'] });
+
+    const first = await request(app).get('/api/v1/restaurants?cuisine=jollof,swallow&limit=5');
+    expect(first.status).toBe(200);
+    const nextCursor = first.body.pageInfo.nextCursor as string;
+    expect(typeof nextCursor).toBe('string');
+
+    // Reordered query params share identical canonical filterHash
+    const reordered = await request(app).get(
+      `/api/v1/restaurants?cuisine=swallow,jollof&limit=5&cursor=${encodeURIComponent(nextCursor)}`,
+    );
+    expect(reordered.status).toBe(200);
+
+    // Malformed cursor
+    const badCursor = await request(app).get('/api/v1/restaurants?cursor=not-a-valid-cursor');
+    expect(badCursor.status).toBe(400);
+    expect(badCursor.body.error.code).toBe('INVALID_CURSOR');
+
+    // Cursor reused with different sort
+    const wrongSort = await request(app).get(
+      `/api/v1/restaurants?cuisine=jollof,swallow&sort=deliveryTime&cursor=${encodeURIComponent(nextCursor)}`,
+    );
+    expect(wrongSort.status).toBe(400);
+    expect(wrongSort.body.error.code).toBe('INVALID_CURSOR');
+
+    // Cursor reused with different filter
+    const wrongFilter = await request(app).get(
+      `/api/v1/restaurants?cuisine=jollof&cursor=${encodeURIComponent(nextCursor)}`,
+    );
+    expect(wrongFilter.status).toBe(400);
+    expect(wrongFilter.body.error.code).toBe('INVALID_CURSOR');
   });
 });

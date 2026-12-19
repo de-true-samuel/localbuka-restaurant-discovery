@@ -1,5 +1,7 @@
 import type { SqliteDatabase } from '../db/connection';
 import type { FilterOption, RestaurantSummary } from '../types/api';
+import { escapeLikePattern, type RestaurantCursorPayload } from '../utils/cursor';
+import type { RestaurantListQuery, RestaurantSort } from '../validators/restaurants.schema';
 
 interface RestaurantRow {
   id: number;
@@ -19,6 +21,13 @@ interface RestaurantTagRow {
   restaurant_id: number;
   name: string;
 }
+
+// Strict allowlist mapping sort keys to SQL column expressions (never interpolate user input)
+const SORT_COLUMN_MAP: Record<RestaurantSort, string> = {
+  rating: 'r.rating',
+  deliveryTime: 'r.delivery_time_minutes',
+  price: 'r.price_tier',
+};
 
 function mapTagsByRestaurantId(rows: RestaurantTagRow[]): Map<number, string[]> {
   const map = new Map<number, string[]>();
@@ -70,7 +79,82 @@ export class RestaurantsRepository {
     return { cuisines, dietaryOptions };
   }
 
-  listBasic(limitPlusOne: number): RestaurantSummary[] {
+  findRestaurants(
+    query: RestaurantListQuery,
+    cursor: RestaurantCursorPayload | null,
+    limitPlusOne: number,
+  ): RestaurantSummary[] {
+    const whereClauses: string[] = [];
+    const params: Array<string | number> = [];
+
+    if (query.q) {
+      const pattern = `%${escapeLikePattern(query.q.toLowerCase())}%`;
+      whereClauses.push(
+        `(LOWER(r.name) LIKE ? ESCAPE '\\'
+          OR LOWER(r.short_description) LIKE ? ESCAPE '\\'
+          OR EXISTS (
+            SELECT 1 FROM restaurant_cuisines rc
+            INNER JOIN cuisines c ON c.id = rc.cuisine_id
+            WHERE rc.restaurant_id = r.id
+              AND LOWER(c.name) LIKE ? ESCAPE '\\'
+          ))`,
+      );
+      params.push(pattern, pattern, pattern);
+    }
+
+    if (query.cuisines.length > 0) {
+      const placeholders = query.cuisines.map(() => '?').join(', ');
+      whereClauses.push(
+        `EXISTS (
+          SELECT 1 FROM restaurant_cuisines rc
+          INNER JOIN cuisines c ON c.id = rc.cuisine_id
+          WHERE rc.restaurant_id = r.id
+            AND (LOWER(c.slug) IN (${placeholders}) OR LOWER(c.name) IN (${placeholders}))
+        )`,
+      );
+      params.push(...query.cuisines, ...query.cuisines);
+    }
+
+    if (query.priceTiers.length > 0) {
+      const placeholders = query.priceTiers.map(() => '?').join(', ');
+      whereClauses.push(`r.price_tier IN (${placeholders})`);
+      params.push(...query.priceTiers);
+    }
+
+    if (query.minRating !== undefined) {
+      whereClauses.push('r.rating >= ?');
+      params.push(query.minRating);
+    }
+
+    if (query.dietary.length > 0) {
+      const placeholders = query.dietary.map(() => '?').join(', ');
+      whereClauses.push(
+        `EXISTS (
+          SELECT 1 FROM restaurant_dietary_options rdo
+          INNER JOIN dietary_options d ON d.id = rdo.dietary_option_id
+          WHERE rdo.restaurant_id = r.id
+            AND (LOWER(d.slug) IN (${placeholders}) OR LOWER(d.name) IN (${placeholders}))
+        )`,
+      );
+      params.push(...query.dietary, ...query.dietary);
+    }
+
+    if (query.openNow !== undefined) {
+      whereClauses.push('r.is_open_now = ?');
+      params.push(query.openNow ? 1 : 0);
+    }
+
+    const sortColumn = SORT_COLUMN_MAP[query.sort];
+    const sortDirection = query.order === 'asc' ? 'ASC' : 'DESC';
+
+    if (cursor) {
+      const comparison = query.order === 'asc' ? '>' : '<';
+      whereClauses.push(`(${sortColumn} ${comparison} ? OR (${sortColumn} = ? AND r.id > ?))`);
+      params.push(cursor.value, cursor.value, cursor.id);
+    }
+
+    const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
+
     const rows = this.db
       .prepare(
         `SELECT
@@ -86,24 +170,25 @@ export class RestaurantsRepository {
            r.neighborhood,
            r.city
          FROM restaurants r
-         ORDER BY r.rating DESC, r.id ASC
+         ${whereSql}
+         ORDER BY ${sortColumn} ${sortDirection}, r.id ASC
          LIMIT ?`,
       )
-      .all(limitPlusOne) as RestaurantRow[];
+      .all(...params, limitPlusOne) as RestaurantRow[];
 
     if (rows.length === 0) {
       return [];
     }
 
     const ids = rows.map((row) => row.id);
-    const placeholders = ids.map(() => '?').join(', ');
+    const idPlaceholders = ids.map(() => '?').join(', ');
 
     const cuisineRows = this.db
       .prepare(
         `SELECT rc.restaurant_id, c.name
          FROM restaurant_cuisines rc
          INNER JOIN cuisines c ON c.id = rc.cuisine_id
-         WHERE rc.restaurant_id IN (${placeholders})
+         WHERE rc.restaurant_id IN (${idPlaceholders})
          ORDER BY c.name ASC`,
       )
       .all(...ids) as RestaurantTagRow[];
@@ -113,7 +198,7 @@ export class RestaurantsRepository {
         `SELECT rdo.restaurant_id, d.name
          FROM restaurant_dietary_options rdo
          INNER JOIN dietary_options d ON d.id = rdo.dietary_option_id
-         WHERE rdo.restaurant_id IN (${placeholders})
+         WHERE rdo.restaurant_id IN (${idPlaceholders})
          ORDER BY d.name ASC`,
       )
       .all(...ids) as RestaurantTagRow[];

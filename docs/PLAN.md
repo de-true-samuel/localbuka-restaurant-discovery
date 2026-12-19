@@ -144,7 +144,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Frontend filter UI.
 - **How to verify:** Test valid & invalid query strings via `curl`.
 
-#### `T-09`: Full Search, Combined Filtering, Sorting & Keyset Cursor Engine *(TDD)*
+#### `T-09`: Full Search, Combined Filtering, Sorting & Keyset Cursor Engine *(TDD — Done)*
 - **Implements:** `FR-4`, `FR-5`, `FR-6`, `NFR-3`, `NFR-7`
 - **Depends on:** `T-08`
 - **Goal:** Write failing `backend/tests/restaurants.test.ts` cases first (3-field search, wildcard escape, combined filters, strict `openNow`, canonical `filterHash`, all 6 sort/order pairs including `rating ASC` w/ `0.0`, tie-broken cursor traversal, invalid cursor), then implement `utils/cursor.ts`, repository query builder, and service orchestration until green.
@@ -350,9 +350,9 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `FR-1` | Schema & idempotent seed (55 restaurants) | `T-02`, `T-05a`, `T-05b` | `backend/src/db/{schema.sql,migrate.ts,seedData.ts,seed.ts}` | `schema.test.ts`, `seedData.test.ts`, `seed.test.ts` | Done |
 | `FR-2` | `GET /api/v1/health` | `T-03` | `backend/src/routes/health.routes.ts`, `controllers/health.controller.ts` | `health.test.ts` | Done |
 | `FR-3` | `GET /api/v1/filters` | `T-08` | `backend/src/routes/filters.routes.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Done |
-| `FR-4` | Search (name, cuisine, description, escaped `LIKE`) | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | In Progress (`T-08` validation done) |
-| `FR-5` | Combinable filters + strict `openNow` | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | In Progress (`T-08` validation done) |
-| `FR-6` | Sorting + keyset cursor pagination | `T-06`, `T-09` | `backend/src/utils/cursor.ts`, `services/restaurants.service.ts` | `restaurants.test.ts` | In Progress (`T-06` basic list done) |
+| `FR-4` | Search (name, cuisine, description, escaped `LIKE`) | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Done |
+| `FR-5` | Combinable filters + strict `openNow` | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Done |
+| `FR-6` | Sorting + keyset cursor pagination | `T-06`, `T-09` | `backend/src/utils/cursor.ts`, `services/restaurants.service.ts` | `restaurants.test.ts` | Done |
 | `FR-7` | Restaurant detail + paginated reviews | `T-13` | `backend/src/repositories/reviews.repo.ts`, `controllers/reviews.controller.ts` | `restaurants.test.ts`, `reviews.test.ts` | Pending |
 | `FR-8` | Auth (`signup`, `login`, `me`) | `T-14a`, `T-14b` | `backend/src/services/auth.service.ts`, `middleware/auth.ts` | `auth.test.ts` | Pending |
 | `FR-9` | `POST /reviews` (JWT `sub`, atomic tx) | `T-15` | `backend/src/services/reviews.service.ts`, `repositories/reviews.repo.ts` | `reviews.test.ts` | Pending |

@@ -37,8 +37,10 @@
 
 - `T-08`: Added `validators/restaurants.schema.ts` (strict `parseRestaurantListQuery` canonicalizing comma-separated/repeated arrays, strict `openNow` `"true"`/`"false"`, strict `minRating`/`priceTier`/`limit`, `q` max 100 chars, and `parsePositiveIntId`), `GET /api/v1/filters` (`routes/filters.routes.ts`), and 16 new tests in `tests/restaurants.test.ts` (`5` suites, `36/36` passing).
 
+- `T-09`: TDD full discovery engine — `utils/cursor.ts` (canonical SHA-256 `filterHash`, Base64URL cursor encode/decode, `escapeLikePattern`), parameterized `EXISTS` SQL builder in `restaurants.repo.ts` (3-field search, OR-within/AND-across filters, all 6 sort/order comparators w/ `id ASC` tie-breaker), wired through `service.list(query)` and `controller.list`. Verified 23/23 tests in `restaurants.test.ts` (incl. 55-row `limit=5` cursor traversal w/ zero duplicates/skips and `INVALID_CURSOR` checks).
+
 ## In Progress
-- None — ready to start `T-09` (TDD full search, combined filters, all 6 sort/order comparators, and keyset cursor engine).
+- None — ready to start `T-10` (Frontend `useDebounce` TDD, `queryParams.ts`, `useFilterOptions`, `useRestaurantsDiscovery`).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -59,8 +61,8 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-09` (TDD search/combined filters/sort/keyset cursor engine + `utils/cursor.ts`).
-2. Execute `T-10` (`useDebounce` TDD, `queryParams.ts`, `useFilterOptions`, `useRestaurantsDiscovery`).
+1. Execute `T-10` (`useDebounce` TDD, `queryParams.ts`, `useFilterOptions`, `useRestaurantsDiscovery` w/ `AbortController`, pagination lock, dedupe, refresh, and page-2+ error retention).
+2. Execute `T-11` (`SearchHeader`, `FilterControlsBar`, `FilterModal`, `ActiveFilterChips`).
 3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 
 ## Gotchas

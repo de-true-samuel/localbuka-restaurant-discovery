@@ -5,8 +5,12 @@ import type {
   PriceTierOption,
   RestaurantSummary,
 } from '../types/api';
-
-const DEFAULT_LIMIT = 12;
+import {
+  computeFilterHash,
+  decodeRestaurantCursor,
+  encodeRestaurantCursor,
+} from '../utils/cursor';
+import type { RestaurantListQuery, RestaurantSort } from '../validators/restaurants.schema';
 
 const PRICE_TIERS: PriceTierOption[] = [
   { tier: 1, label: '₦500–₦1,500', shortLabel: '₦' },
@@ -14,6 +18,17 @@ const PRICE_TIERS: PriceTierOption[] = [
   { tier: 3, label: '₦4,000–₦8,000', shortLabel: '₦₦₦' },
   { tier: 4, label: '₦8,000+', shortLabel: '₦₦₦₦' },
 ];
+
+function extractSortValue(item: RestaurantSummary, sort: RestaurantSort): number {
+  switch (sort) {
+    case 'rating':
+      return item.rating;
+    case 'deliveryTime':
+      return item.deliveryTimeMinutes;
+    case 'price':
+      return item.priceTier;
+  }
+}
 
 export class RestaurantsService {
   constructor(private readonly restaurantsRepo: RestaurantsRepository) {}
@@ -27,17 +42,39 @@ export class RestaurantsService {
     };
   }
 
-  listBasic(limit = DEFAULT_LIMIT): PaginatedResponse<RestaurantSummary> {
-    const rows = this.restaurantsRepo.listBasic(limit + 1);
-    const hasMore = rows.length > limit;
-    const data = hasMore ? rows.slice(0, limit) : rows;
+  list(query: RestaurantListQuery): PaginatedResponse<RestaurantSummary> {
+    const filterHash = computeFilterHash(query);
+    const decodedCursor = query.cursor
+      ? decodeRestaurantCursor(query.cursor, {
+          sort: query.sort,
+          order: query.order,
+          filterHash,
+        })
+      : null;
+
+    const rows = this.restaurantsRepo.findRestaurants(query, decodedCursor, query.limit + 1);
+    const hasMore = rows.length > query.limit;
+    const data = hasMore ? rows.slice(0, query.limit) : rows;
+
+    let nextCursor: string | null = null;
+    if (hasMore && data.length > 0) {
+      const last = data[data.length - 1];
+      nextCursor = encodeRestaurantCursor({
+        v: 1,
+        sort: query.sort,
+        order: query.order,
+        value: extractSortValue(last, query.sort),
+        id: last.id,
+        filterHash,
+      });
+    }
 
     return {
       data,
       pageInfo: {
-        nextCursor: null, // Full keyset cursor encoding added in T-09
+        nextCursor,
         hasMore,
-        limit,
+        limit: query.limit,
       },
     };
   }

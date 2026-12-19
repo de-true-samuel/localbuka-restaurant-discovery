@@ -9,7 +9,7 @@ export function createRestaurantsController(service: RestaurantsService): {
   return {
     list: (req, res) => {
       const query = parseRestaurantListQuery(req.query as Record<string, unknown>);
-      const result = service.listBasic(query.limit);
+      const result = service.list(query);
       res.status(200).json(result);
     },
     filters: (_req, res) => {
