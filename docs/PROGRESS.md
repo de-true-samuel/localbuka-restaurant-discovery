@@ -69,8 +69,13 @@
 
 - `T-21`: Embedded all 6 screenshots (`docs/screenshots/01-discovery.jpg`–`06-review-submitted.jpg`) and YouTube walkthrough video link (`https://youtu.be/xxXPlsKiDnA`) in `README.md`, finalized `curl` examples, and completed `docs/REFLECTION.md` (Q1–Q6).
 
+- `T-22`: Cold-clone verification completed against `origin/main` (`639348a`) in a fresh temporary directory following `README.md` verbatim:
+  - Backend: `npm install`, `npm run migrate`, double `npm run seed` (idempotent: `55` restaurants, `7` cuisines, `6` dietary options, `3` users, `100` reviews), `npm run typecheck`, `npm run build`, and `npm test` (**7/7 suites, 62/62 passing**). Live `curl` spot-checks against compiled `dist/server.js` verified `/health` (`200`), `/filters` (`200`), `/restaurants?q=firewood&limit=3` (`200`), `?openNow=maybe` (`400 VALIDATION_ERROR`), unauthenticated `POST /reviews` (`401 UNAUTHORIZED`), and `/restaurants/999999` (`404 RESTAURANT_NOT_FOUND`).
+  - Frontend: `npm install`, `npm run typecheck`, and `npm test` (**5/5 suites, 15/15 passing** in 13.7s standalone; note: running backend and frontend Jest cold transforms simultaneously caused 2 initial 5s timeouts due to CPU contention, resolved cleanly on standalone re-run).
+  - Repository hygiene: `git ls-files` confirmed zero committed `.env`, `.sqlite`, `node_modules`, or build artifacts; all 6 screenshots tracked. **Milestone 6 complete — all tasks `T-01`–`T-22` done.**
+
 ## In Progress
-- None — ready for final task `T-22` (cold-clone verification).
+- None — all tasks (`T-01`–`T-22`) complete and ready for submission.
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -91,7 +96,7 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-22` (cold-clone verification verbatim from `README.md` + final submission checklist in `docs/OPERATIONS.md` §5).
+1. Owner external checks before sending submission: confirm GitHub repo visibility (public or shared with reviewers), confirm `https://youtu.be/xxXPlsKiDnA` plays cleanly without login friction, and send reply within the 2-day submission window.
 
 ## Gotchas
 - On Android Emulator, `localhost` points to the emulator itself — use `http://10.0.2.2:4000/api/v1`.

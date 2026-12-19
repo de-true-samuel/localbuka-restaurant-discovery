@@ -82,9 +82,9 @@ Migrate off **SQLite + `LIKE '%term%'`** to **Managed PostgreSQL** (connection p
 ## 5. Final Submission Checklist
 
 - [ ] GitHub repository is **public** (or explicitly shared with reviewers).
-- [ ] `backend/` and `frontend/` are cleanly organized at repo root.
-- [ ] Zero `.env` files, secrets, or local `.sqlite` databases committed (`git ls-files` verified).
-- [ ] `README.md` setup commands verified via cold clone (`T-22`).
+- [x] `backend/` and `frontend/` are cleanly organized at repo root.
+- [x] Zero `.env` files, secrets, or local `.sqlite` databases committed (`git ls-files` verified).
+- [x] `README.md` setup commands verified via cold clone (`T-22`).
 - [ ] Screenshots or 2–3 minute recording link accessible without login friction.
-- [ ] `docs/REFLECTION.md` completed with human-authored Questions 5 & 6.
+- [x] `docs/REFLECTION.md` completed with human-authored Questions 5 & 6.
 - [ ] Reply sent within the 2-day submission window.
