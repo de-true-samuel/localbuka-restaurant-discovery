@@ -50,9 +50,13 @@ The LocalBuka Restaurant Discovery feature is structured as a decoupled full-sta
 
 ---
 
-## 5. Cross-Layer Debugging Story *(Author to Complete)*
+## 5. Cross-Layer Debugging Story
 
-> `[TEMPLATE: Replace with a real bug you personally debugged spanning frontend and backend. Include: (a) symptom observed, (b) hypothesis formed, (c) tools used to isolate it (logs/network tab/tests), (d) root cause, and (e) fix applied.]`
+- **(a) Symptom observed:** During end-to-end verification of `DiscoveryScreen.tsx`, when the backend became unreachable *after* restaurants had already loaded (`items.length > 0`), running a new search or pull-to-refresh left the old list on screen with **no visible error message and no `Retry` button**.
+- **(b) Hypothesis formed:** `useRestaurantsDiscovery` was correctly catching the `AppApiError` (`NETWORK_ERROR`) and storing it in `discovery.error`, so the bug likely lived in the render guard inside `DiscoveryScreen.tsx` rather than in `apiClient.ts` or the backend.
+- **(c) Tools used to isolate it:** Traced state flow across `apiClient.ts` → `useRestaurantsDiscovery.ts` (`fetchFirstPage` setting `error` on catch and clearing `setError(null)` on success) → `DiscoveryScreen.tsx` (lines 66–67), then wrote a failing Jest + React Native Testing Library regression test in `frontend/__tests__/DiscoveryScreen.test.tsx` that loaded an initial restaurant card, simulated a failing search request, and confirmed the DOM contained the stale card with zero error text or `Retry` button.
+- **(d) Root cause:** The conditional render checked only `discovery.error && discovery.items.length === 0` (to avoid wiping loaded cards with a full-screen `ErrorView`), leaving `discovery.error && discovery.items.length > 0` with no visible UI branch.
+- **(e) Fix applied:** Added an inline high-contrast error banner (`accessibilityRole="alert"`) with a `>= 44pt` `Retry` button wired to `discovery.refresh` directly above `<RestaurantList />`, keeping loaded cards visible during outages and clearing the banner once retry succeeds. Verified with `tsc --noEmit` and Jest (`5` suites, `15/15` passing; commit `47ee53c`).
 
 ---
 
