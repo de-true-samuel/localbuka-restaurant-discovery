@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppApiError } from '../services/apiClient';
+import { readDiscoveryCache, saveDiscoveryCache } from '../services/discoveryCache';
 import { fetchRestaurants } from '../services/restaurantsApi';
 import type { RestaurantSummary } from '../types/api';
 import {
@@ -65,16 +66,22 @@ export function useRestaurantsDiscovery() {
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
+  const [isShowingCached, setIsShowingCached] = useState(false);
+  const [cachedAt, setCachedAt] = useState<string | null>(null);
 
   const activeRequestRef = useRef<AbortController | null>(null);
   const paginationRequestRef = useRef<AbortController | null>(null);
   const isFetchingNextRef = useRef(false);
   const hasLoadedOnceRef = useRef(false);
+  const isShowingCachedRef = useRef(false);
 
   const activeFilterCount = useMemo(
     () => countActiveFilters(appliedFilters),
     [appliedFilters],
   );
+
+  const isDefaultUnfilteredQuery =
+    debouncedSearch.trim().length === 0 && activeFilterCount === 0 && sort === 'rating';
 
   const fetchFirstPage = useCallback(
     async (mode: 'initial' | 'refresh') => {
@@ -112,14 +119,46 @@ export function useRestaurantsDiscovery() {
         }
 
         hasLoadedOnceRef.current = true;
+        isShowingCachedRef.current = false;
         setItems(response.data);
         setNextCursor(response.pageInfo.nextCursor);
         setHasMore(response.pageInfo.hasMore);
         setError(null);
+        setIsShowingCached(false);
+        setCachedAt(null);
+
+        if (isDefaultUnfilteredQuery) {
+          void saveDiscoveryCache(response.data);
+        }
       } catch (err) {
         if (controller.signal.aborted) {
           return;
         }
+
+        const isNetworkFailure = err instanceof AppApiError && err.isNetworkError;
+        if (isNetworkFailure && !hasLoadedOnceRef.current && isDefaultUnfilteredQuery) {
+          const cached = await readDiscoveryCache();
+          if (controller.signal.aborted) {
+            return;
+          }
+          if (cached && cached.items.length > 0) {
+            isShowingCachedRef.current = true;
+            setItems(cached.items);
+            setNextCursor(null);
+            setHasMore(false);
+            setIsShowingCached(true);
+            setCachedAt(cached.savedAt);
+            setError(null);
+            return;
+          }
+        }
+
+        if (isNetworkFailure && isShowingCachedRef.current) {
+          // Keep the offline cached banner and items visible on failed retry.
+          setError(null);
+          return;
+        }
+
         setError(toErrorMessage(err));
       } finally {
         if (activeRequestRef.current === controller) {
@@ -129,7 +168,7 @@ export function useRestaurantsDiscovery() {
         }
       }
     },
-    [appliedFilters, debouncedSearch, sort],
+    [appliedFilters, debouncedSearch, isDefaultUnfilteredQuery, sort],
   );
 
   useEffect(() => {
@@ -249,6 +288,8 @@ export function useRestaurantsDiscovery() {
     isLoadingMore,
     error,
     loadMoreError,
+    isShowingCached,
+    cachedAt,
     refresh,
     loadMore,
     retryInitial,

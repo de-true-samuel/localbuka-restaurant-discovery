@@ -14,6 +14,7 @@ import {
 } from '../hooks/useRestaurantsDiscovery';
 import { colors, layout, radii, spacing, typography } from '../theme/tokens';
 import type { RestaurantSummary } from '../types/api';
+import { formatRelativeDate } from '../utils/format';
 
 interface DiscoveryScreenProps {
   onPressRestaurant?: (restaurant: RestaurantSummary) => void;
@@ -86,6 +87,30 @@ export function DiscoveryScreen({
                   <Text style={styles.retryText}>Retry</Text>
                 </Pressable>
               </View>
+            ) : discovery.isShowingCached ? (
+              <View style={styles.offlineBanner}>
+                <Text
+                  style={styles.offlineBannerText}
+                  accessibilityRole="alert"
+                  accessibilityLiveRegion="polite"
+                >
+                  {discovery.cachedAt
+                    ? `Showing cached results (offline) • Saved ${formatRelativeDate(discovery.cachedAt)}`
+                    : 'Showing cached results (offline)'}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Retry"
+                  accessibilityHint="Retries loading live restaurant results"
+                  onPress={discovery.refresh}
+                  style={({ pressed }) => [
+                    styles.offlineRetryButton,
+                    pressed && styles.retryPressed,
+                  ]}
+                >
+                  <Text style={styles.offlineRetryText}>Retry</Text>
+                </Pressable>
+              </View>
             ) : null}
             <RestaurantList
               items={discovery.items}
@@ -155,6 +180,37 @@ const styles = StyleSheet.create({
   retryText: {
     ...typography.caption,
     color: colors.danger,
+    fontWeight: '700',
+  },
+  offlineBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.warningSoft,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.warning,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
+  offlineBannerText: {
+    ...typography.caption,
+    color: colors.warning,
+    fontWeight: '600',
+    flex: 1,
+  },
+  offlineRetryButton: {
+    minHeight: layout.minTapTarget,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.warning,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  offlineRetryText: {
+    ...typography.caption,
+    color: colors.warning,
     fontWeight: '700',
   },
 });

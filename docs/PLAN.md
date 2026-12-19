@@ -355,7 +355,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Files likely touched:** `frontend/src/theme/tokens.ts`, `frontend/src/components/*.tsx`, `frontend/src/screens/*.tsx`, `frontend/__tests__/*`
 - **Acceptance:** All failing contrast pairs minimally adjusted; new RTNL assertions verify key roles/labels/states; zero existing tests weakened; `typecheck` & `test` green.
 
-#### `B-03`: Offline Support — Cached Page 1 Default Discovery
+#### `B-03`: Offline Support — Cached Page 1 Default Discovery *(Done)*
 - **Implements:** `FR-B3`
 - **Depends on:** `B-02`
 - **Goal:** Install `@react-native-async-storage/async-storage` via `npx expo install` (Expo SDK 58 compatible), create `frontend/src/services/discoveryCache.ts`, persist last successful unfiltered default page-1 result, and render cached cards with accessible `"Showing cached results (offline)"` banner + timestamp + **Retry** button on initial network/timeout failure.
@@ -423,6 +423,6 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `NFR-10` | UTC ISO-8601 timestamps & SQL portability | `T-02` | `backend/src/db/schema.sql` | `schema.test.ts` | Done |
 | `FR-B1` | Tiered API rate limiting + `TRUST_PROXY` | `B-01` | `backend/src/middleware/rateLimit.ts`, `config/env.ts`, `app.ts` | `rateLimit.test.ts` | Done |
 | `FR-B2` | Zero-dependency accessibility & contrast audit | `B-02` | `frontend/src/theme/tokens.ts`, `components/*.tsx`, `screens/*.tsx` | `DiscoveryScreen.test.tsx`, `ReviewForm.test.tsx` | Done |
-| `FR-B3` | Offline page-1 default Discovery cache | `B-03` | `frontend/src/services/discoveryCache.ts`, `hooks/useRestaurantsDiscovery.ts` | `discoveryCache.test.ts`, `DiscoveryScreen.test.tsx` | Planned |
+| `FR-B3` | Offline page-1 default Discovery cache | `B-03` | `frontend/src/services/discoveryCache.ts`, `hooks/useRestaurantsDiscovery.ts` | `discoveryCache.test.ts`, `DiscoveryScreen.test.tsx` | Done |
 | `FR-B4` | Haversine distance sort + `expo-location` | `B-04` | `backend/src/utils/geo.ts`, `db/seedData.ts`, `frontend/src/hooks/useUserLocation.ts` | `geo.test.ts`, `restaurants.test.ts`, `useUserLocation.test.ts` | Planned |
 | `FR-B5` | Render free-tier deployment + live JSON docs | `B-05` | `backend/render.yaml`, `README.md` | Render `/api/v1/health` + `curl` check | Planned |
