@@ -33,8 +33,10 @@
 
 - `T-06`: Shared API DTOs (`backend/src/types/api.ts`), batched parameterized `RestaurantsRepository` with strict `snake_case` → `camelCase` mapping, `RestaurantsService`, controller, router mounted at `/api/v1/restaurants`, and initial `tests/restaurants.test.ts` (`5` suites, `20/20` passing; verified live `GET /api/v1/restaurants`).
 
+- `T-07`: Generated 8 cohesive `480×360` PNG category assets in `frontend/assets/` (`nigerian.png`, `suya-and-grill.png`, `swallow.png`, `pepper-soup.png`, `jollof.png`, `continental.png`, `desserts.png`, `default.png`), added `utils/images.ts` (`resolveRestaurantImage` w/ default fallback), `utils/format.ts`, `services/restaurantsApi.ts`, `StateViews.tsx`, memoized `RestaurantCard.tsx` (`onError` fallback + `"New"` badge), `RestaurantList.tsx`, live `DiscoveryScreen.tsx` (zero mocks), and `__tests__/images.test.ts` (2 suites, 6/6 frontend tests passing). **Milestone 2 complete.**
+
 ## In Progress
-- None — ready to start `T-07` (live Discovery list + 8 locally bundled category image assets in `frontend/assets/`).
+- None — ready to start Milestone 3 (`T-08`: `GET /api/v1/filters` & strict Zod query validation).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -55,8 +57,8 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-07` (8 local category PNG assets in `frontend/assets/`, `resolveRestaurantImage()`, `restaurantsApi.ts`, `format.ts`, `StateViews`, `RestaurantCard`, `RestaurantList`, and live `DiscoveryScreen`).
-2. Execute `T-08` (`GET /api/v1/filters` & Zod query validation) and `T-09` (full search/filter/sort/cursor engine w/ TDD).
+1. Execute `T-08` (`GET /api/v1/filters` & strict Zod query validation).
+2. Execute `T-09` (TDD search/combined filters/sort/keyset cursor engine).
 3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 
 ## Gotchas

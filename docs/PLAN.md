@@ -115,7 +115,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 - **Out of scope:** Advanced filters, search, cursor validation (added in `T-08`–`T-09`).
 - **How to verify:** `curl "http://localhost:4000/api/v1/restaurants?limit=12"`
 
-#### `T-07`: Basic Frontend Discovery List & Local Category Image Resolver
+#### `T-07`: Basic Frontend Discovery List & Local Category Image Resolver *(Done)*
 - **Implements:** `FR-12`, `NFR-8`
 - **Depends on:** `T-04`, `T-06`
 - **Goal:** Add the 8 locally bundled category image assets (`nigerian.png`, `suya-and-grill.png`, `swallow.png`, `pepper-soup.png`, `jollof.png`, `continental.png`, `desserts.png`, `default.png` — `OQ-2`) + `resolveRestaurantImage()`, and render live restaurants from `GET /api/v1/restaurants` in `DiscoveryScreen` using `RestaurantList`, `RestaurantCard` (`"New"` badge for 0 reviews), and `StateViews` (`LoadingView`, `EmptyView`, `ErrorView`).
@@ -358,7 +358,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `FR-9` | `POST /reviews` (JWT `sub`, atomic tx) | `T-15` | `backend/src/services/reviews.service.ts`, `repositories/reviews.repo.ts` | `reviews.test.ts` | Pending |
 | `FR-10` | Uniform error envelope & input limits | `T-03`, `T-08` | `backend/src/middleware/errorHandler.ts`, `utils/errors.ts` | `health.test.ts`, `restaurants.test.ts`, `auth.test.ts` | In Progress (`T-03` done) |
 | `FR-11` | Discovery search/debounce/filters/chips/sort | `T-10`, `T-11`, `T-12` | `frontend/src/hooks/useDebounce.ts`, `components/{SearchHeader,FilterModal,ActiveFilterChips}.tsx` | `useDebounce.test.ts` | Pending |
-| `FR-12` | Virtualized list + loading/empty/error/retry | `T-07`, `T-10`, `T-12` | `frontend/src/components/{RestaurantList,RestaurantCard,StateViews}.tsx` | `DiscoveryScreen.test.tsx` | Pending |
+| `FR-12` | Virtualized list + loading/empty/error/retry | `T-07`, `T-10`, `T-12` | `frontend/src/components/{RestaurantList,RestaurantCard,StateViews}.tsx` | `images.test.ts`, `DiscoveryScreen.test.tsx` | In Progress (`T-07` done) |
 | `FR-13` | Detail screen + cross-screen rating sync | `T-17`, `T-18` | `frontend/src/screens/RestaurantDetailScreen.tsx`, `hooks/useRestaurantDetail.ts` | Manual smoke test | Pending |
 | `FR-14` | ReviewForm validation & `401` draft preservation | `T-18` | `frontend/src/components/ReviewForm.tsx` | `ReviewForm.test.tsx` | Pending |
 | `FR-15` | AuthModal & session restore lifecycle | `T-16` | `frontend/src/context/AuthContext.tsx`, `screens/AuthModalScreen.tsx` | Manual smoke test | Pending |
@@ -369,6 +369,6 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `NFR-5` | Strict TypeScript across both packages | `T-01`, `T-04`, `T-19`, `T-20` | `tsconfig.json` (both) | `tsc --noEmit` | Done (both packages green) |
 | `NFR-6` | 10s client timeout + request cancellation | `T-04`, `T-10` | `frontend/src/services/apiClient.ts`, `hooks/useRestaurantsDiscovery.ts` | `apiClient.test.ts`, `DiscoveryScreen.test.tsx` | In Progress (`T-04` done) |
 | `NFR-7` | Indexed keyset pagination + memoized cards | `T-02`, `T-07`, `T-09` | `schema.sql`, `RestaurantCard.tsx` | `schema.test.ts` | In Progress (`T-02` done) |
-| `NFR-8` | Baseline accessibility, >= 44pt targets & contrast | `T-07`, `T-11`, `T-16`–`T-18` | `frontend/src/components/*.tsx` | Component review | Pending |
+| `NFR-8` | Baseline accessibility, >= 44pt targets & contrast | `T-07`, `T-11`, `T-16`–`T-18` | `frontend/src/components/*.tsx` | Component review | In Progress (`T-07` done) |
 | `NFR-9` | Physical Phone (Expo Go) & networking matrix | `T-04`, `T-20`, `T-21` | `README.md`, `frontend/src/config/env.ts` | On-device smoke test | In Progress (Walking skeleton verified on device; full smoke test in `T-20`) |
 | `NFR-10` | UTC ISO-8601 timestamps & SQL portability | `T-02` | `backend/src/db/schema.sql` | `schema.test.ts` | Done |
