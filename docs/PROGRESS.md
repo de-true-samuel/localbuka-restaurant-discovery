@@ -64,8 +64,11 @@
 
 - `T-20`: Full 10-step Physical Phone + Expo Go smoke test verified and cleared on real hardware (initial load, debounced search incl. `"firewood"`, Filter Modal + active chips + Clear all, sort, infinite scroll, pull-to-refresh, offline error banner + Retry recovery, auth/draft preservation, invalid review validation, live review creation, cross-screen rating sync, reload persistence). **Milestone 5 complete.**
 
+- `docs/REFLECTION.md` completed (Q1–Q6 finalized, including real debugging story Q5 and author-supplied Q6).
+- `README.md` finalized with exact setup/test commands, live `curl` examples (incl. `400`/`401`/`404` envelopes), and `demo@localbuka.test` fixture note.
+
 ## In Progress
-- None — ready for Milestone 6 (`T-21` final `README.md` `curl` examples + screenshots/video + `REFLECTION.md` Q6, and `T-22` cold-clone verification).
+- `T-21`: Waiting on 4–6 screenshots in `docs/screenshots/` + 2–3 min Loom/unlisted walkthrough video link to embed in `README.md`.
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -82,11 +85,11 @@
 ## Known Issues / Open Questions
 - Resolved (`2026-12-19`): `OQ-1` (Physical Phone + Expo Go), `OQ-2` (8 locally bundled category assets), `OQ-3` (4–6 embedded screenshots + 2–3 min video link), `OQ-8` (`demo@localbuka.test` + `DEMO_USER_PASSWORD` in `.env`).
 - Still open (non-blocking defaults documented in `docs/PROBLEM.md` §6): `OQ-4`, `OQ-5`, `OQ-6`, `OQ-7`.
-- `docs/REFLECTION.md` Q5 and Q6 require real human-authored entries after implementation.
+- `docs/REFLECTION.md` Q5 & Q6 are complete.
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-21` (add verified `curl` examples to `README.md`, embed 4–6 screenshots from `docs/screenshots/`, add 2–3 min Loom/unlisted video link, and complete `docs/REFLECTION.md` Q6).
+1. Drop 4–6 screenshots in `docs/screenshots/` and share the 2–3 min Loom/unlisted video link to finish `T-21`.
 2. Execute `T-22` (cold-clone verification from `README.md` verbatim).
 
 ## Gotchas

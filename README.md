@@ -2,7 +2,7 @@
 
 End-to-end Restaurant Discovery feature built with a layered Node.js/Express + TypeScript + SQLite backend API and a React Native (Expo) + TypeScript mobile frontend.
 
-> **Project Status:** Architecture, specification, decision records, and vertical-slice implementation plan are complete (key setup choices locked for Physical Phone + Expo Go and local category assets). Application implementation has not started yet — see [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/PLAN.md](docs/PLAN.md).
+> **Project Status:** Full-stack MVP is **complete, tested, and verified on a physical phone with Expo Go** (`12` Jest suites / `77/77` automated tests passing across backend and frontend). See [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/PLAN.md](docs/PLAN.md).
 
 ## Overview & Tech Stack
 
@@ -33,7 +33,7 @@ localbuka-restaurant-discovery/
 │   ├── PROGRESS.md            # Running status log, decisions, known issues, next steps
 │   ├── TESTING.md             # Test strategy, FR-traced test matrices, E2E smoke test script
 │   ├── OPERATIONS.md          # Scaling blueprint, security roadmap, risk register, bonus sketches
-│   ├── REFLECTION.md          # Written reflection (Q1–Q4 drafted; Q5–Q6 human-authored templates)
+│   ├── REFLECTION.md          # Written reflection (Q1–Q6 complete)
 │   ├── LEARNING.md            # Engineering learning journal template
 │   ├── decisions/             # Architecture Decision Records (ADR-001 through ADR-008)
 │   └── screenshots/           # Demo screenshots or link to 2–3 min walkthrough recording
@@ -61,7 +61,7 @@ localbuka-restaurant-discovery/
 | [docs/TESTING.md](docs/TESTING.md) | Backend and frontend test matrices, manual 10-step smoke test checklist, verification standards |
 | [docs/OPERATIONS.md](docs/OPERATIONS.md) | Scaling from 50 to 1M restaurants, security hardening roadmap, risk register, post-MVP bonuses |
 | [docs/decisions/README.md](docs/decisions/README.md) | Index of Architecture Decision Records (`ADR-001`–`ADR-008`) |
-| [docs/REFLECTION.md](docs/REFLECTION.md) | Assessment reflection covering approach, scaling, security, trade-offs, and human-authored templates |
+| [docs/REFLECTION.md](docs/REFLECTION.md) | Assessment reflection covering approach, scaling, security, trade-offs, debugging story, and tool disclosure |
 | [docs/LEARNING.md](docs/LEARNING.md) | Session learning journal template |
 
 ## Prerequisites
@@ -70,38 +70,44 @@ localbuka-restaurant-discovery/
 - **Primary Target:** Physical phone with **Expo Go** on the same Wi-Fi network as the host machine (see Local Networking Matrix below)
 - Optional alternatives: iOS Simulator (macOS), Android Emulator, or desktop browser (web fallback)
 
-## Planned Setup & Run Commands
-
-Once the application packages are scaffolded (`T-01`–`T-03`):
+## Setup & Run Instructions
 
 ### Backend
 
 ```bash
 cd backend
 cp .env.example .env
-# Edit JWT_SECRET to at least 32 random characters
+# Edit JWT_SECRET (minimum 32 random characters) and DEMO_USER_PASSWORD (local-only, min 8 chars)
+# Example secret generator: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 npm install
 npm run migrate
 npm run seed
 npm run dev
 ```
 
-### Frontend
+*(Note: `npm run seed` is idempotent — running it twice keeps exactly `55` restaurants, `7` cuisines, `6` dietary options, `3` users, and `100` reviews.)*
+
+### Frontend (Primary: Physical Phone + Expo Go)
 
 ```bash
 cd frontend
 cp .env.example .env
-# Update EXPO_PUBLIC_API_URL per the Local Networking Matrix below
+# Set EXPO_PUBLIC_API_URL=http://<HOST_LAN_IP>:4000/api/v1
+# Phone and computer must share the same Wi-Fi network; allow TCP port 4000 through your firewall
 npm install
 npx expo start
 ```
 
-### Automated Tests
+### Automated Tests & Typecheck
 
 ```bash
-cd backend && npm test
-cd frontend && npm test
+cd backend && npm run typecheck && npm test
+cd frontend && npm run typecheck && npm test
 ```
+
+Latest verified results:
+- Backend: `7` suites, `62/62` tests passing (`schema`, `seedData`, `seed`, `health`, `restaurants`, `auth`, `reviews`)
+- Frontend: `5` suites, `15/15` tests passing (`apiClient`, `images`, `useDebounce`, `DiscoveryScreen`, `ReviewForm`)
 
 ## Local Networking Matrix
 
@@ -112,7 +118,7 @@ cd frontend && npm test
 | **Physical Phone (Expo Go) — Primary Target** | `http://<HOST_LAN_IP>:4000/api/v1` | Phone and laptop must share the same Wi-Fi; allow TCP `4000` through firewall |
 | **Web Fallback (Desktop Browser)** | `http://localhost:4000/api/v1` | Backend `CORS_ORIGIN` must include the Expo web origin |
 
-## Planned API Overview
+## API Overview & `curl` Examples
 
 Base path: `/api/v1`
 
@@ -128,16 +134,64 @@ Base path: `/api/v1`
 | `GET` | `/auth/me` | Bearer | Restore current authenticated user |
 | `POST` | `/restaurants/:id/reviews` | Bearer | Create review tied to token `sub` and atomically update aggregates |
 
-Full request/response schemas and error mappings live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Ready-to-copy `curl` examples and screenshots/recording links will be added here during final documentation (`T-21`).
+Full request/response schemas and error mappings live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+### Ready-to-Copy `curl` Examples
+
+```bash
+# 1. Health check
+curl http://localhost:4000/api/v1/health
+
+# 2. Canonical filter options (cuisines, dietary options, Naira price tiers)
+curl http://localhost:4000/api/v1/filters
+
+# 3. Search across name, cuisine, and description (e.g., description-only keyword)
+curl "http://localhost:4000/api/v1/restaurants?q=firewood"
+
+# 4. Combined filters + sort + page size
+curl "http://localhost:4000/api/v1/restaurants?cuisine=nigerian,jollof&priceTier=2&minRating=4.0&dietary=halal&openNow=true&sort=deliveryTime&order=asc&limit=5"
+
+# 5. Next page using cursor from pageInfo.nextCursor
+curl "http://localhost:4000/api/v1/restaurants?sort=rating&order=desc&limit=5&cursor=<NEXT_CURSOR>"
+
+# 6. Restaurant detail & paginated reviews (public author projection only)
+curl http://localhost:4000/api/v1/restaurants/1
+curl "http://localhost:4000/api/v1/restaurants/9/reviews?limit=2"
+
+# 7. Sign up / Log in / Restore current user
+curl -X POST http://localhost:4000/api/v1/auth/signup \
+  -H "Content-Type: application/json" \
+  -d '{"displayName":"Amina Bello","email":"amina@example.com","password":"StrongPassword123!"}'
+
+curl -X POST http://localhost:4000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"demo@localbuka.test","password":"<YOUR_LOCAL_DEMO_PASSWORD>"}'
+
+curl http://localhost:4000/api/v1/auth/me \
+  -H "Authorization: Bearer <TOKEN>"
+
+# 8. Submit authenticated review (updates restaurant rating & reviewCount atomically)
+curl -X POST http://localhost:4000/api/v1/restaurants/14/reviews \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <TOKEN>" \
+  -d '{"rating":5,"comment":"Fresh and crunchy chin-chin delivered fast!"}'
+
+# 9. Sample uniform error responses (400 / 401 / 404)
+curl "http://localhost:4000/api/v1/restaurants?openNow=maybe"
+curl -X POST http://localhost:4000/api/v1/restaurants/1/reviews \
+  -H "Content-Type: application/json" \
+  -d '{"rating":5,"comment":"No token"}'
+curl http://localhost:4000/api/v1/restaurants/999999
+```
 
 ## Demo Account (Local Dev Only)
 
 - **Email:** `demo@localbuka.test`
-- **Password:** Set via `DEMO_USER_PASSWORD` in `backend/.env` (non-sensitive local-only test fixture; never reuse a real password). Seeded when `npm run seed` runs (`T-05b`).
+- **Password:** Set via `DEMO_USER_PASSWORD` in `backend/.env` (non-sensitive local-only test fixture; never reuse a real password). Seeded idempotently by `npm run seed`.
 
 ## Screenshots & Walkthrough Video
 
-*Placeholder — 4–6 screenshots (Discovery, Active Filter Chips, Empty/Error Retry state, Detail + Reviews, Submit Review/Auth) will be placed in `docs/screenshots/` and embedded directly here once MVP flows are verified, followed by a link to a 2–3 minute Loom/unlisted screen recording.*
+*Add 4–6 screenshots under `docs/screenshots/` (Discovery, Active Filter Chips, Empty/Error Retry state, Detail + Reviews, Submit Review/Auth) and link the 2–3 minute Loom/unlisted screen recording below before final submission.*
 
 ## Written Reflection
 

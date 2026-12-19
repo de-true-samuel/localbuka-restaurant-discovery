@@ -60,6 +60,6 @@ The LocalBuka Restaurant Discovery feature is structured as a decoupled full-sta
 
 ---
 
-## 6. AI Tool Usage Disclosure *(Author to Complete)*
+## 6. AI Tool Usage Disclosure
 
-> `[TEMPLATE: Briefly explain which tools you used, which parts they assisted with, and confirm you reviewed, ran, and can explain every line submitted.]`
+I used an AI coding assistant (Antigravity) during this build to help structure documentation and ADRs, scaffold the Express/SQLite backend and React Native (Expo) frontend, generate the 8 local category food images, and draft unit/integration tests. I owned the setup and technical decisions (choosing Physical Phone + Expo Go, 100% locally bundled assets, demo fixture setup, and local `.env` configuration), tested the app end to end on a physical device, caught the silent refresh/search error-handling bug in `DiscoveryScreen`, and reviewed, ran, and verified the code and tests submitted.
