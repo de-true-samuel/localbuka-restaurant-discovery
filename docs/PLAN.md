@@ -80,7 +80,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 
 ### Milestone 2: Data Layer & First Vertical Slice
 
-#### `T-05a`: Seed Catalog Fixtures (55 Nigerian Restaurants)
+#### `T-05a`: Seed Catalog Fixtures (55 Nigerian Restaurants) *(Done)*
 - **Implements:** `FR-1`
 - **Depends on:** `T-02`
 - **Goal:** Author clean deterministic seed dataset (`seedData.ts`) containing 55 realistic Nigerian restaurants across all 4 price tiers, 7 required cuisines (>= 6 each), 6 dietary options, deliberate ties (`rating`, `delivery_time_minutes`, `price_tier`), >= 3 zero-review restaurants, >= 3 description-only keyword restaurants, and `asset://<slug>` image keys (`OQ-2`).
@@ -347,7 +347,7 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 
 | Req ID | Summary | Task(s) | Planned Code Path(s) | Test Suite(s) | Status |
 | --- | --- | --- | --- | --- | --- |
-| `FR-1` | Schema & idempotent seed (55 restaurants) | `T-02`, `T-05a`, `T-05b` | `backend/src/db/{schema.sql,migrate.ts,seedData.ts,seed.ts}` | `schema.test.ts`, `testDb.ts`, `restaurants.test.ts` | In Progress (`T-02` done) |
+| `FR-1` | Schema & idempotent seed (55 restaurants) | `T-02`, `T-05a`, `T-05b` | `backend/src/db/{schema.sql,migrate.ts,seedData.ts,seed.ts}` | `schema.test.ts`, `seedData.test.ts`, `testDb.ts`, `restaurants.test.ts` | In Progress (`T-02`, `T-05a` done) |
 | `FR-2` | `GET /api/v1/health` | `T-03` | `backend/src/routes/health.routes.ts`, `controllers/health.controller.ts` | `health.test.ts` | Done |
 | `FR-3` | `GET /api/v1/filters` | `T-08` | `backend/src/routes/restaurants.routes.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
 | `FR-4` | Search (name, cuisine, description, escaped `LIKE`) | `T-08`, `T-09` | `backend/src/validators/restaurants.schema.ts`, `repositories/restaurants.repo.ts` | `restaurants.test.ts` | Pending |
@@ -370,5 +370,5 @@ This plan uses **vertical slices** starting with a **walking skeleton** so an en
 | `NFR-6` | 10s client timeout + request cancellation | `T-04`, `T-10` | `frontend/src/services/apiClient.ts`, `hooks/useRestaurantsDiscovery.ts` | `apiClient.test.ts`, `DiscoveryScreen.test.tsx` | In Progress (`T-04` done) |
 | `NFR-7` | Indexed keyset pagination + memoized cards | `T-02`, `T-07`, `T-09` | `schema.sql`, `RestaurantCard.tsx` | `schema.test.ts` | In Progress (`T-02` done) |
 | `NFR-8` | Baseline accessibility, >= 44pt targets & contrast | `T-07`, `T-11`, `T-16`–`T-18` | `frontend/src/components/*.tsx` | Component review | Pending |
-| `NFR-9` | Physical Phone (Expo Go) & networking matrix | `T-04`, `T-20`, `T-21` | `README.md`, `frontend/src/config/env.ts` | On-device smoke test | In Progress (`T-04` ready for device test) |
+| `NFR-9` | Physical Phone (Expo Go) & networking matrix | `T-04`, `T-20`, `T-21` | `README.md`, `frontend/src/config/env.ts` | On-device smoke test | In Progress (Walking skeleton verified on device; full smoke test in `T-20`) |
 | `NFR-10` | UTC ISO-8601 timestamps & SQL portability | `T-02` | `backend/src/db/schema.sql` | `schema.test.ts` | Done |
