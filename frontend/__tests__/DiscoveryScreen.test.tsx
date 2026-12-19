@@ -120,4 +120,61 @@ describe('FR-12: DiscoveryScreen states', () => {
     expect(mockedApi.fetchRestaurants).toHaveBeenCalledTimes(2);
     await view.unmount();
   });
+
+  it('shows a visible error banner with Retry when refresh/search fails with items already loaded', async () => {
+    const refreshedRestaurant: RestaurantSummary = {
+      ...sampleRestaurant,
+      id: 2,
+      name: 'Suya Palace VI',
+    };
+
+    mockedApi.fetchRestaurants.mockResolvedValueOnce({
+      data: [sampleRestaurant],
+      pageInfo: { nextCursor: null, hasMore: false, limit: 12 },
+    });
+    mockedApi.fetchRestaurants.mockRejectedValueOnce(
+      new AppApiError({
+        status: 0,
+        code: 'NETWORK_ERROR',
+        message: 'Could not reach the LocalBuka server. Check your connection and try again.',
+        isNetworkError: true,
+      }),
+    );
+    mockedApi.fetchRestaurants.mockResolvedValueOnce({
+      data: [refreshedRestaurant],
+      pageInfo: { nextCursor: null, hasMore: false, limit: 12 },
+    });
+
+    const view = await render(<DiscoveryScreen />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Buka Express Yaba')).toBeTruthy();
+    });
+
+    // Trigger a search request that fails while items.length > 0
+    await fireEvent.changeText(
+      screen.getByLabelText('Search restaurants, cuisines, or dishes'),
+      'suya',
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('Could not reach the LocalBuka server. Check your connection and try again.'),
+      ).toBeTruthy();
+      expect(screen.getByLabelText('Retry')).toBeTruthy();
+    });
+
+    // Existing loaded items stay visible alongside the inline error banner
+    expect(screen.getByText('Buka Express Yaba')).toBeTruthy();
+
+    await fireEvent.press(screen.getByLabelText('Retry'));
+
+    await waitFor(() => {
+      expect(screen.getByText('Suya Palace VI')).toBeTruthy();
+      expect(
+        screen.queryByText('Could not reach the LocalBuka server. Check your connection and try again.'),
+      ).toBeNull();
+    });
+    await view.unmount();
+  });
 });

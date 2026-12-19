@@ -60,6 +60,7 @@
 - `T-18`: TDD `ReviewForm.test.tsx` (4/4 red → green), `components/ReviewForm.tsx` (1–5 star picker, `0/1000` counter, inline validation, double-submit guard, draft preservation across `AuthModal` & `401 TOKEN_EXPIRED`, success confirmation), `createRestaurantReview()` in `restaurantsApi.ts`, and cross-screen rating/count sync via `RootNavigator.tsx` → `DiscoveryScreen.tsx`. **Milestone 4 complete — entire full-stack MVP is feature-complete!** (`Backend`: `7` suites / `62` tests; `Frontend`: `5` suites / `14` tests — `76/76` green.)
 
 - `T-19`: Backend full regression & edge-case sweep complete — added `dietary` OR union, wrong-secret & malformed auth header checks on `/auth/me`, and invalid `:id` check on `POST /reviews`. Verified `typecheck`, `build`, and `7` suites / `62/62` tests passing with clean worker teardown.
+- Bug fix (`DiscoveryScreen.tsx`): Added failing regression test first in `DiscoveryScreen.test.tsx` and implemented an inline error banner with `Retry` above `RestaurantList` when refresh/search fails while `items.length > 0` (keeping loaded cards visible). Frontend: `5` suites, `15/15` passing (`77/77` total).
 
 ## In Progress
 - None — ready for `T-20` (frontend regression check + 10-step Physical Phone Expo Go smoke test).

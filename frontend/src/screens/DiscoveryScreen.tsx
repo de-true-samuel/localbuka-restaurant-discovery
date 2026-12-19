@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActiveFilterChips } from '../components/ActiveFilterChips';
 import { FilterControlsBar } from '../components/FilterControlsBar';
@@ -12,7 +12,7 @@ import {
   useRestaurantsDiscovery,
   type RestaurantSummaryPatch,
 } from '../hooks/useRestaurantsDiscovery';
-import { colors } from '../theme/tokens';
+import { colors, layout, radii, spacing, typography } from '../theme/tokens';
 import type { RestaurantSummary } from '../types/api';
 
 interface DiscoveryScreenProps {
@@ -66,18 +66,33 @@ export function DiscoveryScreen({
         ) : discovery.error && discovery.items.length === 0 ? (
           <ErrorView message={discovery.error} onAction={discovery.retryInitial} />
         ) : (
-          <RestaurantList
-            items={discovery.items}
-            onPressCard={onPressRestaurant}
-            isRefreshing={discovery.isRefreshing}
-            onRefresh={discovery.refresh}
-            isLoadingMore={discovery.isLoadingMore}
-            loadMoreError={discovery.loadMoreError}
-            onLoadMore={() => void discovery.loadMore()}
-            onRetryLoadMore={() => void discovery.retryLoadMore()}
-            emptyActionLabel="Clear All Filters"
-            onEmptyAction={discovery.clearAllFilters}
-          />
+          <>
+            {discovery.error ? (
+              <View style={styles.errorBanner} accessibilityRole="alert">
+                <Text style={styles.errorBannerText}>{discovery.error}</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Retry"
+                  onPress={discovery.refresh}
+                  style={({ pressed }) => [styles.retryButton, pressed && styles.retryPressed]}
+                >
+                  <Text style={styles.retryText}>Retry</Text>
+                </Pressable>
+              </View>
+            ) : null}
+            <RestaurantList
+              items={discovery.items}
+              onPressCard={onPressRestaurant}
+              isRefreshing={discovery.isRefreshing}
+              onRefresh={discovery.refresh}
+              isLoadingMore={discovery.isLoadingMore}
+              loadMoreError={discovery.loadMoreError}
+              onLoadMore={() => void discovery.loadMore()}
+              onRetryLoadMore={() => void discovery.retryLoadMore()}
+              emptyActionLabel="Clear All Filters"
+              onEmptyAction={discovery.clearAllFilters}
+            />
+          </>
         )}
       </View>
 
@@ -100,5 +115,39 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.dangerSoft,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.danger,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
+  errorBannerText: {
+    ...typography.caption,
+    color: colors.danger,
+    fontWeight: '600',
+    flex: 1,
+  },
+  retryButton: {
+    minHeight: layout.minTapTarget,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.danger,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  retryPressed: {
+    opacity: 0.85,
+  },
+  retryText: {
+    ...typography.caption,
+    color: colors.danger,
+    fontWeight: '700',
   },
 });
