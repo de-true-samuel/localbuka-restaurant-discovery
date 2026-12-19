@@ -8,7 +8,14 @@ function startServer(): void {
   const db = getDb(env.databaseUrl);
   runMigrations(db);
 
-  const app = createApp({ db, corsOrigins: env.corsOrigins });
+  const app = createApp({
+    db,
+    corsOrigins: env.corsOrigins,
+    authConfig: {
+      jwtSecret: env.jwtSecret,
+      jwtExpiresIn: env.jwtExpiresIn,
+    },
+  });
 
   const server = app.listen(env.port, '0.0.0.0', () => {
     logger.info('Server started', {

@@ -4,18 +4,39 @@ import helmet from 'helmet';
 import type { SqliteDatabase } from './db/connection';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { requestIdMiddleware } from './middleware/requestId';
+import { UsersRepository } from './repositories/users.repo';
+import { createAuthRouter } from './routes/auth.routes';
 import { createFiltersRouter } from './routes/filters.routes';
 import { createHealthRouter } from './routes/health.routes';
 import { createRestaurantsRouter } from './routes/restaurants.routes';
+import { AuthService, type AuthServiceConfig } from './services/auth.service';
 
 export interface CreateAppOptions {
   db: SqliteDatabase;
   corsOrigins: string[];
+  authConfig?: AuthServiceConfig;
 }
 
-export function createApp({ db, corsOrigins }: CreateAppOptions): Express {
+function resolveAuthConfig(override?: AuthServiceConfig): AuthServiceConfig {
+  if (override) {
+    return override;
+  }
+  const jwtSecret = process.env.JWT_SECRET ?? '';
+  if (jwtSecret.length === 0) {
+    throw new Error('JWT_SECRET must be provided via authConfig or environment');
+  }
+  return {
+    jwtSecret,
+    jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '24h',
+  };
+}
+
+export function createApp({ db, corsOrigins, authConfig }: CreateAppOptions): Express {
   const app = express();
   const allowedOrigins = new Set(corsOrigins);
+
+  const usersRepo = new UsersRepository(db);
+  const authService = new AuthService(usersRepo, resolveAuthConfig(authConfig));
 
   app.use(requestIdMiddleware);
   app.use(helmet());
@@ -35,6 +56,7 @@ export function createApp({ db, corsOrigins }: CreateAppOptions): Express {
 
   app.use('/api/v1/health', createHealthRouter(db));
   app.use('/api/v1/filters', createFiltersRouter(db));
+  app.use('/api/v1/auth', createAuthRouter(authService));
   app.use('/api/v1/restaurants', createRestaurantsRouter(db));
 
   app.use(notFoundHandler);

@@ -49,8 +49,10 @@
 
 - `T-14a`: Added `UserDto`/`AuthResponse` (`types/api.ts`), `validators/auth.schema.ts` (`displayName` trimmed before `2..60`, `email` trimmed/lowercased, `password` `8..72`), `repositories/users.repo.ts`, and `services/auth.service.ts` (`bcryptjs` cost 10, `HS256` pinned JWT sign/verify, `TOKEN_EXPIRED` vs `UNAUTHORIZED`, generic `INVALID_CREDENTIALS`). `typecheck` & `build` green.
 
+- `T-14b`: TDD `auth.test.ts` (red → green), `types/express.d.ts` (`req.user`), `middleware/auth.ts` (`createRequireAuth`), `controllers/auth.controller.ts`, `routes/auth.routes.ts`, mounted `/api/v1/auth` in `app.ts` & `server.ts`. Backend: `6` suites, `51/51` passing; `typecheck` & `build` green.
+
 ## In Progress
-- None — ready to start `T-14b` (backend auth routes, `requireAuth` middleware, and TDD `auth.test.ts`).
+- None — ready to start `T-15` (TDD `POST /api/v1/restaurants/:id/reviews` w/ JWT `sub` isolation and atomic aggregate update).
 
 ## Environment Verified
 - Node.js `v24.13.1`, npm `11.10.0`.
@@ -71,8 +73,8 @@
 - `npm audit` reported 18 moderate advisories in dev-only transitive dependencies (`jest`/`ts-jest` chain); 0 vulnerabilities in runtime dependencies.
 
 ## Next Steps
-1. Execute `T-14b` (TDD `auth.test.ts`, `auth.controller.ts`, `auth.routes.ts`, `middleware/auth.ts`, mounted at `/api/v1/auth`).
-2. Execute `T-15` (TDD `POST /api/v1/restaurants/:id/reviews` w/ atomic rating/count transaction).
+1. Execute `T-15` (TDD `reviews.test.ts`, `reviews.schema.ts`, `POST /api/v1/restaurants/:id/reviews` w/ JWT `sub` isolation and atomic rating/count transaction).
+2. Execute `T-16` (frontend `tokenStorage`, `AuthContext`, `AuthModalScreen`).
 3. Update task statuses in `docs/PLAN.md` and this log after each completed task.
 
 ## Gotchas
